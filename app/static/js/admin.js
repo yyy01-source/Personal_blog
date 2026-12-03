@@ -715,3 +715,35 @@ if (
         });
     }
 }
+
+/* ==============================
+   管理后台：退出登录
+============================== */
+
+const adminLogoutButton = document.querySelector(
+    "[data-logout-button]"
+);
+
+if (adminLogoutButton) {
+    adminLogoutButton.addEventListener("click", async () => {
+        adminLogoutButton.disabled = true;
+
+        try {
+            const response = await fetch("/api/v1/auth/logout", {
+                method: "POST",
+                credentials: "same-origin"
+            });
+
+            if (!response.ok) {
+                const data = await response.json();
+                throw new Error(data.detail || "退出登录失败");
+            }
+
+            window.location.href = "/";
+
+        } catch (error) {
+            alert(error.message || "退出登录失败，请稍后重试");
+            adminLogoutButton.disabled = false;
+        }
+    });
+}
