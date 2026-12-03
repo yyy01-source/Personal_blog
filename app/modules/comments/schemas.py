@@ -13,6 +13,17 @@ class CommentCreate(BaseModel):
         Field(min_length=1,max_length=1000),
     ]
 
+    # 标识本次加法题
+    captcha_id: Annotated[
+        str,
+        Field(min_length=1, max_length=64),
+    ]
+
+    # 用户输入的计算结果
+    captcha_answer: Annotated[
+        str,
+        Field(pattern=r"^\d{1,3}$"), # 答案只能由1~3位数字组成
+    ]
     # 自定义校验器,在Pydantic做类型转换之前执行
     @field_validator("content",mode="before")
     @classmethod

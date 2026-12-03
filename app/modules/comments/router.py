@@ -2,12 +2,12 @@ from fastapi import APIRouter,Depends,HTTPException,status,Response
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.modules.comments.schemas import CommentResponse
+from app.modules.comments.schemas import CommentResponse, CommentCreate
 from app.modules.comments.service import CommentService
+from app.modules.comments.captcha import comment_captcha_store
 
 from app.modules.auth.dependencies import get_current_user
 from app.modules.users.models import User
-from app.modules.comments.schemas import CommentCreate
 
 from app.modules.media.dependencies import get_media_service
 from app.modules.media.service import MediaService
@@ -26,6 +26,19 @@ def get_comment_service(
         session=db,
         media_service=media_service,
     )
+
+# ========================================== 评论验证码接口 ======================================================
+
+@router.get(
+    "/comments/captcha",
+    summary="获取评论加法验证码",
+)
+def create_comment_captcha():
+    """生成一道加法验证码"""
+
+    return comment_captcha_store.create()
+
+
 # ========================================== 公开查询接口 ======================================================
 
 @router.get(
@@ -59,6 +72,16 @@ def create_comment(
         current_user: User = Depends(get_current_user), #  获取当前登录用户，不要求管理员
         service: CommentService = Depends(get_comment_service),
 ):
+    # 验证加法验证码
+    is_valid = comment_captcha_store.verify(
+        captcha_id=comment_data.captcha_id,
+        answer=comment_data.captcha_answer,
+    )
+    if not is_valid:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="验证码错误或已过期,请重新登录",
+        )
 
     try:
         return service.create_comment(

@@ -79,6 +79,19 @@ def register(
         service:AuthService = Depends(get_auth_service), # 业务层 AuthService 的实例对象
 )->AuthResponse:
     """注册新用户"""
+
+    # 第一步：校验验证码
+    captcha_valid = captcha_store.verify(
+        captcha_id=data.captcha_id,
+        code=data.captcha_code,
+    )
+    if not captcha_valid:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="验证码错误或已过期，请重新获取",
+        )
+
+    # 第二步：注册用户
     try:
         service.register(data)
     except ValueError as e:

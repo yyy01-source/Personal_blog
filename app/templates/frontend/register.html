@@ -68,6 +68,43 @@
                 >
             </div>
 
+            <!-- 验证码 -->
+            <input
+                type="hidden"
+                id="captcha-id"
+                name="captcha_id"
+            >
+
+            <div class="form-group">
+                <label for="captcha-code">验证码</label>
+                <div class="captcha-container">
+                    <input
+                        type="text"
+                        id="captcha-code"
+                        name="captcha_code"
+                        placeholder="请输入验证码"
+                        minlength="6"
+                        maxlength="6"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <img
+                        id="captcha-image"
+                        src=""
+                        alt="验证码"
+                        title="点击更换验证码"
+                    >
+
+                    <button
+                        type="button"
+                        id="captcha-refresh"
+                    >
+                        换一张
+                    </button>
+                </div>
+            </div>
+
             <div
                 class="auth-message"
                 id="register-message"

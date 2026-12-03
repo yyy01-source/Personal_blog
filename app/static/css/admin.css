@@ -2334,3 +2334,81 @@ button {
         font-size: 12px;
     }
 }
+
+/* ==============================
+   文章 Markdown 编辑器
+============================== */
+
+.article-edit-form .EasyMDEContainer {
+    width: 100%;
+}
+
+.article-edit-form .EasyMDEContainer .editor-toolbar {
+    border: 1px solid var(--border-color, #ddd);
+    border-radius: 8px 8px 0 0;
+    background: var(--card-bg, #fff);
+    opacity: 1;
+}
+
+.article-edit-form .EasyMDEContainer .editor-toolbar button {
+    color: var(--text-color, #333);
+}
+
+.article-edit-form .EasyMDEContainer .editor-toolbar button:hover,
+.article-edit-form .EasyMDEContainer .editor-toolbar button.active {
+    background: var(--hover-bg, #f0f0f0);
+    border-color: var(--border-color, #ddd);
+}
+
+.article-edit-form .EasyMDEContainer .CodeMirror {
+    min-height: 400px;
+    border: 1px solid var(--border-color, #ddd);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    font-size: 15px;
+    line-height: 1.8;
+    font-family:
+        "Consolas",
+        "Microsoft YaHei",
+        monospace;
+}
+
+.article-edit-form .EasyMDEContainer .CodeMirror-focused {
+    border-color: var(--primary-color, #667eea);
+}
+
+.article-edit-form .EasyMDEContainer .editor-preview,
+.article-edit-form .EasyMDEContainer .editor-preview-side {
+    padding: 24px;
+    line-height: 1.8;
+    overflow-wrap: break-word;
+}
+
+.article-edit-form .EasyMDEContainer .editor-preview img,
+.article-edit-form .EasyMDEContainer .editor-preview-side img {
+    max-width: 100%;
+    height: auto;
+}
+
+.article-edit-form .EasyMDEContainer .editor-statusbar {
+    padding: 8px 4px;
+    color: var(--text-muted, #888);
+    font-size: 12px;
+}
+
+@media (max-width: 768px) {
+    .article-edit-form .EasyMDEContainer .CodeMirror {
+        min-height: 300px;
+        font-size: 14px;
+    }
+
+    .article-edit-form .EasyMDEContainer .editor-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        height: auto;
+    }
+
+    .article-edit-form .EasyMDEContainer .editor-toolbar button {
+        flex: 0 0 auto;
+    }
+}

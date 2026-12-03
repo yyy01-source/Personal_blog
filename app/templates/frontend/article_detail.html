@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 {% block title %}{{ article.title }} - 个人博客{% endblock %}
 {% block description %}{{ article.summary or article.title }}{% endblock %}
@@ -9,11 +10,11 @@
         <header class="article-detail-header">
             <h1>{{ article.title }}</h1>
 
-            <!-- ✨ 美化后的草稿提示栏 -->
+            <!-- 草稿提示栏 -->
             {% if article.status != "published" %}
             <div style="display:flex;align-items:center;gap:10px;background-color:#f4f6f0;border:1px solid #dde2d6;color:#586b60;padding:12px 16px;border-radius:12px;margin:16px 0;font-size:14px;">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M12 8V12M12 16H12.01M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="#647d70" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M12 8V12M12 16H12.01M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3Z" stroke="#647d70" stroke-width="2" stroke-linecap="round"/>
                 </svg>
                 <div>
                     <strong>草稿预览</strong>
@@ -144,6 +145,39 @@
             </p>
             {% endif %}
         </div>
+
+        <!-- 评论验证码弹窗 -->
+        {% if current_user %}
+        <dialog id="comment-captcha-dialog" class="captcha-dialog">
+            <div class="captcha-dialog-content">
+                <h3>请完成验证</h3>
+
+                <p id="captcha-question">正在获取题目...</p>
+
+                <input
+                    type="number"
+                    id="captcha-answer"
+                    placeholder="请输入计算结果"
+                    min="2"
+                    max="198"
+                    required
+                >
+
+                <p id="captcha-message" role="status"></p>
+
+                <div class="captcha-dialog-actions">
+                    <button type="button" id="captcha-cancel">
+                        取消
+                    </button>
+
+                    <button type="button" id="captcha-confirm">
+                        确认发表
+                    </button>
+                </div>
+            </div>
+        </dialog>
+        {% endif %}
+
     </section>
     {% endif %}
 </div>

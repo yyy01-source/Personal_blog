@@ -2,6 +2,32 @@
 from app.modules.articles.models import ArticleStatus
 
 
+def post_comment(client, url: str, content: str):
+    """获取加法验证码并提交评论"""
+
+    # 获取验证码
+    captcha_response = client.get("/api/v1/comments/captcha")
+    assert captcha_response.status_code == 200
+
+    captcha_data = captcha_response.json()
+
+    # 解析加法题，例如：12 + 8 = ?
+    question = captcha_data["question"]
+    a, b = question.split("=")[0].split("+")
+
+    answer = int(a.strip()) + int(b.strip())
+
+    # 提交评论
+    return client.post(
+        url,
+        json={
+            "content": content,
+            "captcha_id": captcha_data["captcha_id"],
+            "captcha_answer": str(answer),
+        },
+    )
+
+
 # ==================== GET：查询文章评论 ====================
 
 def test_list_comments(client, create_article, normal_user, login_user, admin_user):
@@ -12,9 +38,10 @@ def test_list_comments(client, create_article, normal_user, login_user, admin_us
     # 登录并发表评论
     login_user(normal_user.username)
 
-    create_response = client.post(
+    create_response = post_comment(
+        client,
         f"/api/v1/articles/{article.id}/comments",
-        json={"content": "这是一条测试评论"},
+        "这是一条测试评论",
     )
 
     assert create_response.status_code == 201
@@ -80,9 +107,10 @@ def test_create_comment(client, create_article, normal_user, login_user, admin_u
 
     login_user(normal_user.username)
 
-    response = client.post(
+    response = post_comment(
+        client,
         f"/api/v1/articles/{article.id}/comments",
-        json={"content": "这是一条测试评论"},
+        "这是一条测试评论",
     )
 
     assert response.status_code == 201
@@ -100,9 +128,10 @@ def test_create_comment_unauthorized(client, create_article):
 
     article = create_article()
 
-    response = client.post(
+    response = post_comment(
+        client,
         f"/api/v1/articles/{article.id}/comments",
-        json={"content": "这是一条测试评论"},
+        "这是一条测试评论",
     )
 
     assert response.status_code == 401
@@ -115,9 +144,10 @@ def test_create_comment_article_not_found(
 
     login_user(normal_user.username)
 
-    response = client.post(
+    response = post_comment(
+        client,
         "/api/v1/articles/999/comments",
-        json={"content": "这是一条测试评论"},
+        "这是一条测试评论",
     )
 
     assert response.status_code == 404
@@ -135,9 +165,10 @@ def test_create_comment_article_not_published(
 
     login_user(normal_user.username)
 
-    response = client.post(
+    response = post_comment(
+        client,
         f"/api/v1/articles/{article.id}/comments",
-        json={"content": "这是一条测试评论"},
+        "这是一条测试评论",
     )
 
     assert response.status_code == 400
@@ -155,9 +186,10 @@ def test_delete_comment_by_author(
     login_user(normal_user.username)
 
     # 先发表评论
-    create_response = client.post(
+    create_response = post_comment(
+        client,
         f"/api/v1/articles/{article.id}/comments",
-        json={"content": "待删除的评论"},
+        "待删除的评论",
     )
 
     assert create_response.status_code == 201
@@ -183,9 +215,10 @@ def test_delete_comment_by_admin(
     # 普通用户发表评论
     login_user(normal_user.username)
 
-    create_response = client.post(
+    create_response = post_comment(
+        client,
         f"/api/v1/articles/{article.id}/comments",
-        json={"content": "管理员要删除的评论"},
+        "管理员要删除的评论",
     )
 
     assert create_response.status_code == 201
@@ -213,9 +246,10 @@ def test_delete_comment_without_permission(
     # 评论作者发表评论
     login_user(normal_user.username)
 
-    create_response = client.post(
+    create_response = post_comment(
+        client,
         f"/api/v1/articles/{article.id}/comments",
-        json={"content": "其他用户的评论"},
+        "其他用户的评论",
     )
 
     assert create_response.status_code == 201
@@ -241,9 +275,10 @@ def test_delete_comment_unauthorized(
 
     login_user(normal_user.username)
 
-    create_response = client.post(
+    create_response = post_comment(
+        client,
         f"/api/v1/articles/{article.id}/comments",
-        json={"content": "待删除的评论"},
+        "待删除的评论",
     )
 
     assert create_response.status_code == 201

@@ -4,6 +4,17 @@
 {% block title %}编辑文章 - 博客后台{% endblock %}
 {% block page_heading %}编辑文章{% endblock %}
 
+{% block extra_css %}
+<link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/easymde@2.20.0/dist/easymde.min.css"
+>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/easymde@2.20.0/dist/easymde.min.js"></script>
+{% endblock %}
+
 {% block content %}
 <section class="admin-page">
     <div class="page-toolbar">
@@ -73,7 +84,6 @@
                     id="content"
                     name="content"
                     rows="20"
-                    required
                 >{{ article.content }}</textarea>
             </div>
 

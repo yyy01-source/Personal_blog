@@ -164,3 +164,143 @@ def test_login_without_captcha_fields(client, normal_user):
     )
 
     assert response.status_code == 422
+
+
+def test_register_with_valid_captcha(client, monkeypatch):
+    """正确验证码可以完成注册"""
+
+    monkeypatch.setattr(
+        auth_router,
+        "generate_captcha_code",
+        lambda: "TEST12",
+    )
+
+    captcha_id = client.get(
+        "/api/v1/auth/captcha"
+    ).json()["captcha_id"]
+
+    response = client.post(
+        "/api/v1/auth/register",
+        json={
+            "username": "register_user",
+            "email": "register@example.com",
+            "nickname": "注册测试用户",
+            "password": "Test123456",
+            "captcha_id": captcha_id,
+            "captcha_code": "TEST12",
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["message"] == "注册成功"
+
+
+def test_register_with_wrong_captcha(client, monkeypatch):
+    """错误验证码不能注册"""
+
+    monkeypatch.setattr(
+        auth_router,
+        "generate_captcha_code",
+        lambda: "TEST12",
+    )
+
+    captcha_id = client.get(
+        "/api/v1/auth/captcha"
+    ).json()["captcha_id"]
+
+    response = client.post(
+        "/api/v1/auth/register",
+        json={
+            "username": "register_wrong",
+            "email": "wrong@example.com",
+            "nickname": "错误验证码测试",
+            "password": "Test123456",
+            "captcha_id": captcha_id,
+            "captcha_code": "WRONG1",
+        },
+    )
+
+    assert response.status_code == 400
+
+
+def test_register_with_expired_captcha(client, monkeypatch):
+    """过期验证码不能注册"""
+
+    monkeypatch.setattr(
+        auth_router,
+        "generate_captcha_code",
+        lambda: "TEST12",
+    )
+
+    captcha_id = client.get(
+        "/api/v1/auth/captcha"
+    ).json()["captcha_id"]
+
+    auth_router.captcha_store._records[captcha_id].expires_at = 0
+
+    response = client.post(
+        "/api/v1/auth/register",
+        json={
+            "username": "register_expired",
+            "email": "expired@example.com",
+            "nickname": "过期验证码测试",
+            "password": "Test123456",
+            "captcha_id": captcha_id,
+            "captcha_code": "TEST12",
+        },
+    )
+
+    assert response.status_code == 400
+
+
+def test_register_captcha_can_only_be_used_once(client, monkeypatch):
+    """同一个验证码不能重复注册"""
+
+    monkeypatch.setattr(
+        auth_router,
+        "generate_captcha_code",
+        lambda: "TEST12",
+    )
+
+    captcha_id = client.get(
+        "/api/v1/auth/captcha"
+    ).json()["captcha_id"]
+
+    payload = {
+        "username": "register_once",
+        "email": "once@example.com",
+        "nickname": "一次性验证码测试",
+        "password": "Test123456",
+        "captcha_id": captcha_id,
+        "captcha_code": "TEST12",
+    }
+
+    first_response = client.post(
+        "/api/v1/auth/register",
+        json=payload,
+    )
+
+    assert first_response.status_code == 201
+
+    second_response = client.post(
+        "/api/v1/auth/register",
+        json=payload,
+    )
+
+    assert second_response.status_code == 400
+
+
+def test_register_without_captcha_fields(client):
+    """缺少验证码字段时请求校验失败"""
+
+    response = client.post(
+        "/api/v1/auth/register",
+        json={
+            "username": "register_no_captcha",
+            "email": "nocaptcha@example.com",
+            "nickname": "缺少验证码测试",
+            "password": "Test123456",
+        },
+    )
+
+    assert response.status_code == 422

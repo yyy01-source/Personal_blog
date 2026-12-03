@@ -12,6 +12,7 @@ if (sidebarToggle && adminSidebar) {
     });
 }
 
+
 /* ==============================
    修改管理员昵称
 ============================== */
@@ -182,24 +183,80 @@ document.addEventListener("click", async (event) => {
 
 
 /* ==============================
+   文章管理：Markdown 编辑器
+============================== */
+
+const contentTextarea = document.getElementById("content");
+
+// 初始化文章 Markdown 编辑器
+let contentEditor = null;
+
+if (contentTextarea && window.EasyMDE) {
+    contentEditor = new EasyMDE({
+        element: contentTextarea,
+        autofocus: false,
+        spellChecker: false,
+        status: ["lines", "words", "cursor"],
+        minHeight: "400px",
+        placeholder: "请输入文章 Markdown 内容……",
+        renderingConfig: {
+            singleLineBreaks: false,
+            codeSyntaxHighlighting: false,
+        },
+        toolbar: [
+            "bold",
+            "italic",
+            "heading",
+            "|",
+            "quote",
+            "unordered-list",
+            "ordered-list",
+            "|",
+            "link",
+            "image",
+            "code",
+            "table",
+            "|",
+            "preview",
+            "side-by-side",
+            "fullscreen",
+            "|",
+            "guide",
+        ],
+    });
+}
+
+
+/* ==============================
    文章管理：媒体库图片选择器
 ============================== */
 
 const coverImageInput = document.getElementById("cover_image");
-const coverImagePreview = document.getElementById("cover-image-preview");
+
+const coverImagePreview = document.getElementById(
+    "cover-image-preview"
+);
+
 const coverImagePreviewImg = document.getElementById(
     "cover-image-preview-img"
 );
 
-const contentTextarea = document.getElementById("content");
+const openMediaPickerButton = document.getElementById(
+    "open-media-picker"
+);
 
-const openMediaPickerButton = document.getElementById("open-media-picker");
 const insertContentImageButton = document.getElementById(
     "insert-content-image"
 );
 
-const closeMediaPickerButton = document.getElementById("close-media-picker");
-const mediaPickerModal = document.getElementById("media-picker-modal");
+const closeMediaPickerButton = document.getElementById(
+    "close-media-picker"
+);
+
+const mediaPickerModal = document.getElementById(
+    "media-picker-modal"
+);
+
 const mediaPickerTitle = mediaPickerModal?.querySelector(
     ".media-picker-header h3"
 );
@@ -225,7 +282,11 @@ if (mediaPickerModal && closeMediaPickerButton) {
     }
 
     function updateCoverPreview(imageUrl) {
-        if (!coverImageInput || !coverImagePreview || !coverImagePreviewImg) {
+        if (
+            !coverImageInput ||
+            !coverImagePreview ||
+            !coverImagePreviewImg
+        ) {
             return;
         }
 
@@ -241,26 +302,31 @@ if (mediaPickerModal && closeMediaPickerButton) {
         coverImagePreview.hidden = false;
     }
 
+    // 打开封面图片选择器
     if (openMediaPickerButton) {
         openMediaPickerButton.addEventListener("click", () => {
             openMediaPicker("cover");
         });
     }
 
+    // 打开正文图片选择器
     if (insertContentImageButton && contentTextarea) {
         insertContentImageButton.addEventListener("click", () => {
             openMediaPicker("content");
         });
     }
 
+    // 关闭媒体库
     closeMediaPickerButton.addEventListener("click", closeMediaPicker);
 
+    // 点击弹窗外部关闭
     mediaPickerModal.addEventListener("click", (event) => {
         if (event.target === mediaPickerModal) {
             closeMediaPicker();
         }
     });
 
+    // 选择媒体库图片
     mediaPickerModal.addEventListener("click", (event) => {
         const imageButton = event.target.closest(".media-picker-item");
 
@@ -276,42 +342,63 @@ if (mediaPickerModal && closeMediaPickerButton) {
         }
 
         if (mediaPickerMode === "cover") {
+
+            // 设置封面图片
             if (coverImageInput) {
                 coverImageInput.value = imageUrl;
                 updateCoverPreview(imageUrl);
             }
 
         } else if (mediaPickerMode === "content") {
-            if (contentTextarea) {
-                const markdown = `![${imageAlt}](${imageUrl})`;
 
-                const start = contentTextarea.selectionStart;
-                const end = contentTextarea.selectionEnd;
+            // 生成 Markdown 图片语法
+            const markdown = `![${imageAlt}](${imageUrl})`;
 
-                contentTextarea.setRangeText(
-                    markdown,
-                    start,
-                    end,
-                    "end"
-                );
+            if (contentEditor) {
+                // 在 Markdown 编辑器当前光标位置插入图片语法
+                contentEditor.codemirror.replaceSelection(markdown);
 
-                contentTextarea.focus();
-
-                contentTextarea.dispatchEvent(
-                    new Event("input", { bubbles: true })
-                );
+                // 恢复编辑器焦点
+                contentEditor.codemirror.focus();
             }
         }
 
         closeMediaPicker();
     });
 
+    // 监听封面图片地址变化
     if (coverImageInput) {
         coverImageInput.addEventListener("input", () => {
             updateCoverPreview(coverImageInput.value);
         });
 
         updateCoverPreview(coverImageInput.value);
+    }
+}
+
+
+/* ==============================
+   文章管理：表单提交
+============================== */
+
+// 提交文章前验证正文，并同步 Markdown 源码
+if (contentEditor && contentTextarea) {
+    const articleEditForm = contentTextarea.closest("form");
+
+    if (articleEditForm) {
+        articleEditForm.addEventListener("submit", (event) => {
+            const content = contentEditor.value().trim();
+
+            if (!content) {
+                event.preventDefault();
+                alert("文章正文不能为空。");
+                contentEditor.codemirror.focus();
+                return;
+            }
+
+            // 将编辑器内容同步回原 textarea
+            contentEditor.codemirror.save();
+        });
     }
 }
 
@@ -715,6 +802,7 @@ if (
         });
     }
 }
+
 
 /* ==============================
    管理后台：退出登录

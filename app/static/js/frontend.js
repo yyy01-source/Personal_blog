@@ -198,85 +198,210 @@ function initCommentInteractions() {
         return article;
     }
 
-    /**
-     * 发表评论
+    /*
+ * 发表评论：先获取验证码，再提交评论
+ */
+if (commentForm) {
+    const captchaDialog = document.querySelector("#comment-captcha-dialog");
+    const captchaQuestion = document.querySelector("#captcha-question");
+    const captchaAnswer = document.querySelector("#captcha-answer");
+    const captchaMessage = document.querySelector("#captcha-message");
+    const captchaConfirm = document.querySelector("#captcha-confirm");
+    const captchaCancel = document.querySelector("#captcha-cancel");
+
+    // 当前待提交的评论和验证码 ID
+    let pendingContent = "";
+    let captchaId = null;
+
+    /*
+     * 获取一道新的验证码
      */
-    if (commentForm) {
-        commentForm.addEventListener("submit", async (event) => {
-            event.preventDefault();
+    async function getCaptcha() {
+        const response = await fetch("/api/v1/comments/captcha", {
+            method: "GET",
+            credentials: "same-origin"
+        });
 
-            const textarea = commentForm.querySelector(
-                '[name="content"]'
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "获取验证码失败");
+        }
+
+        captchaId = data.captcha_id;
+        captchaQuestion.textContent = data.question;
+
+        return data;
+    }
+
+    /*
+     * 点击发表评论
+     * 此时只获取验证码，不提交评论
+     */
+    commentForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const textarea = commentForm.querySelector('[name="content"]');
+        const content = textarea.value.trim();
+
+        if (!content) {
+            commentMessage.textContent = "评论内容不能为空";
+            return;
+        }
+
+        if (content.length > 1000) {
+            commentMessage.textContent = "评论不能超过1000个字符";
+            return;
+        }
+
+        const submitButton = commentForm.querySelector("#comment-submit");
+
+        // 保存本次准备发表的评论
+        pendingContent = content;
+
+        submitButton.disabled = true;
+        commentMessage.textContent = "正在获取验证码...";
+
+        try {
+            await getCaptcha();
+
+            // 清空上一次输入的答案和提示
+            captchaAnswer.value = "";
+            captchaMessage.textContent = "";
+
+            // 显示验证码弹窗
+            captchaDialog.showModal();
+            captchaAnswer.focus();
+
+            commentMessage.textContent = "";
+
+        } catch (error) {
+            commentMessage.textContent = error.message;
+            pendingContent = "";
+
+        } finally {
+            submitButton.disabled = false;
+        }
+    });
+
+    /*
+     * 点击确认发表
+     * 将评论内容和验证码信息一起提交给后端
+     */
+    captchaConfirm.addEventListener("click", async () => {
+        const answer = captchaAnswer.value.trim();
+
+        if (!answer) {
+            captchaMessage.textContent = "请输入计算结果";
+            captchaAnswer.focus();
+            return;
+        }
+
+        if (!/^\d{1,3}$/.test(answer)) {
+            captchaMessage.textContent = "请输入有效的数字";
+            captchaAnswer.focus();
+            return;
+        }
+
+        if (!captchaId || !pendingContent) {
+            captchaMessage.textContent = "验证码信息已失效，请重新操作";
+            return;
+        }
+
+        captchaConfirm.disabled = true;
+        captchaCancel.disabled = true;
+        captchaMessage.textContent = "正在验证并提交...";
+
+        try {
+            const response = await fetch(
+                `/api/v1/articles/${articleId}/comments`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "same-origin",
+                    body: JSON.stringify({
+                        content: pendingContent,
+                        captcha_id: captchaId,
+                        captcha_answer: answer
+                    })
+                }
             );
 
-            const content = textarea.value.trim();
+            const data = await response.json();
 
-            if (!content) {
-                commentMessage.textContent = "评论内容不能为空";
-                return;
+            if (!response.ok) {
+                throw new Error(data.detail || "评论提交失败");
             }
 
-            if (content.length > 1000) {
-                commentMessage.textContent = "评论不能超过1000个字符";
-                return;
-            }
-
-            const submitButton = commentForm.querySelector(
-                "#comment-submit"
+            // 删除空评论提示
+            const emptyMessage = commentList.querySelector(
+                ".empty-comments"
             );
 
-            submitButton.disabled = true;
-            commentMessage.textContent = "正在提交...";
+            if (emptyMessage) {
+                emptyMessage.remove();
+            }
+
+            // 添加新评论
+            const commentElement = createCommentElement(data);
+            commentList.appendChild(commentElement);
+
+            // 清空评论输入框
+            commentForm.reset();
+
+            // 更新评论数量
+            updateCommentCount();
+
+            // 关闭弹窗
+            captchaDialog.close();
+
+            commentMessage.textContent = "评论发表成功";
+
+            pendingContent = "";
+            captchaId = null;
+
+        } catch (error) {
+            captchaMessage.textContent = error.message;
+
+            // 验证失败时，原验证码已经被后端销毁
+            // 因此需要重新获取一道题
+            captchaAnswer.value = "";
 
             try {
-                const response = await fetch(
-                    `/api/v1/articles/${articleId}/comments`,
-                    {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
-                        credentials: "same-origin",
-                        body: JSON.stringify({
-                            content: content
-                        })
-                    }
-                );
+                await getCaptcha();
+                captchaMessage.textContent = `${error.message}，请重新尝试`;
+                captchaAnswer.focus();
 
-                const data = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(data.detail || "评论提交失败");
-                }
-
-                // 删除空评论提示
-                const emptyMessage = commentList.querySelector(
-                    ".empty-comments"
-                );
-
-                if (emptyMessage) {
-                    emptyMessage.remove();
-                }
-
-                // 添加新评论
-                const commentElement = createCommentElement(data);
-                commentList.appendChild(commentElement);
-
-                // 清空输入框
-                commentForm.reset();
-
-                // 更新评论数量
-                updateCommentCount();
-
-                commentMessage.textContent = "评论发表成功";
-
-            } catch (error) {
-                commentMessage.textContent = error.message;
-            } finally {
-                submitButton.disabled = false;
+            } catch (captchaError) {
+                captchaMessage.textContent =
+                    `${error.message}；${captchaError.message}`;
             }
-        });
-    }
+
+        } finally {
+            captchaConfirm.disabled = false;
+            captchaCancel.disabled = false;
+        }
+    });
+
+    /*
+     * 点击取消：关闭弹窗，不提交评论
+     */
+    captchaCancel.addEventListener("click", () => {
+        captchaDialog.close();
+    });
+
+    /*
+     * 弹窗关闭后清理本次验证码状态
+     */
+    captchaDialog.addEventListener("close", () => {
+        captchaAnswer.value = "";
+        captchaMessage.textContent = "";
+        captchaId = null;
+        pendingContent = "";
+    });
+}
 
     /**
      * 删除评论
@@ -344,6 +469,7 @@ function initCommentInteractions() {
 /**
  * 登录与注册交互
  */
+
 function initAuthInteractions() {
     const authForm = document.querySelector("[data-auth-form]");
 
@@ -388,10 +514,11 @@ function initAuthInteractions() {
         ? "/api/v1/auth/login"
         : "/api/v1/auth/register";
 
-        // 登录页面初始化图片验证码
-    const captchaImage = document.querySelector("#captcha-image");
-    const captchaIdInput = document.querySelector("#captcha-id");
-    const captchaRefreshButton = document.querySelector("#captcha-refresh");
+    // 获取验证码相关元素
+    const captchaImage = authForm.querySelector("#captcha-image");
+    const captchaIdInput = authForm.querySelector("#captcha-id");
+    const captchaCodeInput = authForm.querySelector("#captcha-code");
+    const captchaRefreshButton = authForm.querySelector("#captcha-refresh");
 
     /**
      * 获取新的图片验证码
@@ -411,15 +538,19 @@ function initAuthInteractions() {
 
         captchaIdInput.value = data.captcha_id;
         captchaImage.src = data.image;
+
+        // 刷新验证码时清空之前输入的答案
+        captchaCodeInput.value = "";
     }
 
-    if (authType === "login") {
+    // 登录和注册页面都初始化验证码
+    if (captchaImage && captchaIdInput && captchaCodeInput && captchaRefreshButton) {
         // 页面加载时获取验证码
         refreshCaptcha().catch((error) => {
             messageElement.textContent = error.message;
         });
 
-        // 点击图片刷新
+        // 点击验证码图片刷新
         captchaImage.addEventListener("click", () => {
             refreshCaptcha().catch((error) => {
                 messageElement.textContent = error.message;
@@ -433,6 +564,7 @@ function initAuthInteractions() {
             });
         });
     }
+
     /**
      * 提交登录或注册表单
      */
@@ -460,7 +592,7 @@ function initAuthInteractions() {
         const originalButtonText = submitButton.textContent;
 
         submitButton.disabled = true;
-        submitButton.textContent = "请稍候...";
+        submitButton.textContent = "处理中...";
         messageElement.textContent = "";
 
         try {
@@ -494,23 +626,25 @@ function initAuthInteractions() {
             // 登录成功：跳转首页
             window.location.href = "/";
 
-                } catch (error) {
+        } catch (error) {
             messageElement.textContent = error.message;
 
-            // 登录失败后刷新验证码
-            if (authType === "login") {
+            // 登录或注册失败后都刷新验证码
+            if (captchaImage && captchaIdInput && captchaCodeInput) {
                 try {
                     await refreshCaptcha();
                 } catch (captchaError) {
                     console.error("验证码刷新失败：", captchaError);
                 }
             }
+
         } finally {
             submitButton.disabled = false;
             submitButton.textContent = originalButtonText;
         }
     });
 }
+
 
 /**
  * 修改当前登录用户昵称
