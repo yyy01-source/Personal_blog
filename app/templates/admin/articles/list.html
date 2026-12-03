@@ -1,0 +1,172 @@
+﻿
+{% extends "admin/base.html" %}
+
+{% block title %}文章管理 - 博客后台{% endblock %}
+
+{% block page_heading %}文章管理{% endblock %}
+
+{% block content %}
+
+<section class="admin-page">
+
+    <!-- 页面标题 -->
+    <div class="page-toolbar">
+        <div>
+            <span class="section-eyebrow">CONTENT MANAGEMENT</span>
+            <h2 class="page-title">文章列表</h2>
+            <p class="page-description">管理博客中的所有文章。</p>
+        </div>
+
+        <a href="/admin/articles/new" class="action-btn publish-btn">
+            + 新建文章
+        </a>
+    </div>
+
+    <!-- 文章列表 -->
+    <div class="article-list-card">
+
+        <div class="article-list-header">
+            <h3>全部文章</h3>
+            <span class="article-total">
+                共 {{ articles.total }} 篇文章
+            </span>
+        </div>
+
+        {% if articles.items %}
+
+        <div class="article-table-wrapper">
+            <table class="article-table">
+
+                <thead>
+                    <tr>
+                        <th>文章标题</th>
+                        <th>分类</th>
+                        <th>标签</th>
+                        <th>状态</th>
+                        <th>浏览量</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for article in articles.items %}
+                    <tr>
+
+                        <!-- 文章标题 -->
+                        <td>
+                            <div class="article-title-cell">
+                                <strong>{{ article.title }}</strong>
+                                <small>{{ article.slug }}</small>
+                            </div>
+                        </td>
+
+                        <!-- 分类 -->
+                        <td>
+                            {% if article.category %}
+                                {{ article.category.name }}
+                            {% else %}
+                                <span class="table-muted">未分类</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- 标签 -->
+                        <td>
+                            <div class="article-tags">
+                                {% for tag in article.tags %}
+                                    <span class="article-tag">
+                                        {{ tag.name }}
+                                    </span>
+                                {% else %}
+                                    <span class="table-muted">暂无标签</span>
+                                {% endfor %}
+                            </div>
+                        </td>
+
+                        <!-- 文章状态 -->
+                        <td>
+                            {% if article.status.value == "published" %}
+                                <span class="article-status published">
+                                    已发布
+                                </span>
+                            {% elif article.status.value == "draft" %}
+                                <span class="article-status draft">
+                                    草稿
+                                </span>
+                            {% else %}
+                                <span class="article-status">
+                                    {{ article.status.value }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- 浏览量 -->
+                        <td>{{ article.view_count }}</td>
+
+                        <!-- 创建时间 -->
+                        <td>
+                            {{ article.created_at.strftime('%Y-%m-%d %H:%M') }}
+                        </td>
+
+                        <!-- 操作 -->
+                        <td>
+                            <div class="article-actions">
+
+                                <!-- 所有文章都可以编辑 -->
+                                <a href="/admin/articles/{{ article.id }}/edit"
+                                   class="action-btn edit-btn">
+                                    编辑
+                                </a>
+
+                                {% if article.status.value == "draft" %}
+
+                                <form method="post"
+                                      action="/admin/articles/{{ article.id }}/publish">
+                                    <button type="submit"
+                                            class="action-btn publish-btn">
+                                        发布
+                                    </button>
+                                </form>
+
+                                {% elif article.status.value == "published" %}
+
+                                <form method="post"
+                                      action="/admin/articles/{{ article.id }}/unpublish">
+                                    <button type="submit"
+                                            class="action-btn unpublish-btn">
+                                        撤回
+                                    </button>
+                                </form>
+
+                                {% endif %}
+                                <form method="post"
+                                      action="/admin/articles/{{ article.id }}/delete"
+                                      onsubmit="return confirm('确定删除这篇文章吗？删除后无法恢复，相关评论和通知也会一并删除。');">
+                                    <button type="submit" class="action-btn delete-btn">删除</button>
+                                </form>
+                            </div>
+                        </td>
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        {% else %}
+
+        <!-- 空状态 -->
+        <div class="article-empty">
+            <p>还没有文章</p>
+            <span>创建第一篇文章，让博客内容丰富起来。</span>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}
+

@@ -1,0 +1,210 @@
+
+{% extends "base.html" %}
+{% block title %}文章列表 - 个人博客{% endblock %}
+{% block description %}浏览博客中的技术文章与生活记录。{% endblock %}
+
+{% block content %}
+<div class="container article-list-page">
+    <header class="page-header">
+        <div class="page-header-content">
+            <span class="page-header-label">MY JOURNAL</span>
+            <h1>文章</h1>
+            <p>记录技术，也记录生活。</p>
+            <span class="page-header-count">
+                共 {{ article_data.total }} 篇文章
+            </span>
+        </div>
+
+        <div class="page-header-decoration" aria-hidden="true">
+            <span class="decoration-orbit orbit-one"></span>
+            <span class="decoration-orbit orbit-two"></span>
+            <span class="decoration-dot"></span>
+        </div>
+    </header>
+
+    <div class="article-list-layout">
+        <!-- 左侧筛选栏 -->
+        <aside class="article-sidebar">
+            <!-- 分类 -->
+            <section class="sidebar-section">
+                <h2>文章分类</h2>
+                <ul class="filter-list">
+                    {% for category in categories %}
+                    <li>
+                        <a
+                            href="{{ request.url.include_query_params(category_id=category.id, page=1) }}"
+                            class="{% if current_category_id == category.id %}active{% endif %}"
+                        >
+                            <span>{{ category.name }}</span>
+                            <span class="filter-count">
+                                {{ category_counts.get(category.id, 0) }}
+                            </span>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="empty-message">暂无分类</li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <!-- 标签 -->
+            <section class="sidebar-section">
+                <h2>文章标签</h2>
+                <ul class="filter-list">
+                    {% for tag in tags %}
+                    <li>
+                        <a
+                            href="{{ request.url.include_query_params(tag_id=tag.id, page=1) }}"
+                            class="{% if current_tag_id == tag.id %}active{% endif %}"
+                        >
+                            <span>{{ tag.name }}</span>
+                            <span class="filter-count">
+                                {{ tag_counts.get(tag.id, 0) }}
+                            </span>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="empty-message">暂无标签</li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+            <!-- 清除筛选 -->
+            {% if keyword or current_category_id or current_tag_id %}
+            <a href="/articles" class="clear-filters">
+                清除所有筛选
+            </a>
+            {% endif %}
+        </aside>
+
+        <!-- 右侧文章列表 -->
+        <section class="article-list-content">
+            <!-- 当前筛选状态 -->
+            {% if keyword or current_category_id or current_tag_id %}
+            <div class="filter-status">
+                <span>当前筛选：</span>
+                {% if keyword %}
+                <span class="filter-tag">关键词：{{ keyword }}</span>
+                {% endif %}
+                {% if current_category_id %}
+                    {% for category in categories %}
+                        {% if category.id == current_category_id %}
+                        <span class="filter-tag">{{ category.name }}</span>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+                {% if current_tag_id %}
+                    {% for tag in tags %}
+                        {% if tag.id == current_tag_id %}
+                        <span class="filter-tag">{{ tag.name }}</span>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- 文章列表 -->
+            {% if articles %}
+            <div class="article-list">
+                {% for article in articles %}
+                <article class="article-card">
+                    <!-- 文章封面：有封面才显示 -->
+                    {% if article.cover_image %}
+                    <a
+                        href="/articles/{{ article.slug }}"
+                        class="article-card-cover"
+                        aria-label="阅读 {{ article.title }}"
+                    >
+                        <img
+                            src="{{ article.cover_image }}"
+                            alt="{{ article.title }}"
+                            loading="lazy"
+                        >
+                    </a>
+                    {% endif %}
+
+                    <!-- 文章信息 -->
+                    <div class="article-card-body">
+                        <h2 class="article-card-title">
+                            <a href="/articles/{{ article.slug }}">
+                                {{ article.title }}
+                                {% if is_admin and article.status != "published" %}
+                                <span style="color:#d63031;font-size:14px;margin-left:8px;">【草稿】</span>
+                                {% endif %}
+                            </a>
+                        </h2>
+
+                        {% if article.summary %}
+                        <p class="article-summary">
+                            {{ article.summary }}
+                        </p>
+                        {% endif %}
+
+                        <div class="article-meta">
+                            {% if article.published_at %}
+                            <time datetime="{{ article.published_at.isoformat() }}">
+                                {{ article.published_at.strftime('%Y-%m-%d') }}
+                            </time>
+                            {% endif %}
+
+                            {% if article.category %}
+                            <span class="article-category">
+                                {{ article.category.name }}
+                            </span>
+                            {% endif %}
+
+                            {% if article.tags %}
+                            <div class="article-tags">
+                                {% for tag in article.tags %}
+                                <span class="article-tag">
+                                    {{ tag.name }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-articles">
+                <h2>暂无文章</h2>
+                <p>当前筛选条件下没有找到文章。</p>
+                {% if keyword or current_category_id or current_tag_id %}
+                <a href="/articles">查看全部文章</a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- 分页 -->
+            {% set total_pages = (article_data.total + article_data.page_size - 1) // article_data.page_size %}
+            {% if total_pages > 1 %}
+            <nav class="pagination" aria-label="文章分页">
+                {% if current_page > 1 %}
+                <a
+                    href="{{ request.url.include_query_params(page=current_page - 1) }}"
+                    class="pagination-link"
+                >
+                    上一页
+                </a>
+                {% endif %}
+
+                <span class="pagination-info">
+                    第 {{ current_page }} / {{ total_pages }} 页
+                </span>
+
+                {% if current_page < total_pages %}
+                <a
+                    href="{{ request.url.include_query_params(page=current_page + 1) }}"
+                    class="pagination-link"
+                >
+                    下一页
+                </a>
+                {% endif %}
+            </nav>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

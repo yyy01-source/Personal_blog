@@ -1,0 +1,161 @@
+
+<header class="site-header">
+    <nav class="navbar" aria-label="主导航">
+
+        <!-- 博客标识 -->
+        <a class="navbar-brand" href="/" aria-label="返回首页">
+            <span class="brand-name">My Blog</span>
+            <span class="brand-mark">.</span>
+        </a>
+
+        <!-- 桌面端导航菜单 -->
+        <div class="navbar-menu" id="navbar-menu">
+            <a class="navbar-link" href="/">首页</a>
+            <a class="navbar-link" href="/articles">文章</a>
+            <a class="navbar-link" href="/categories">分类</a>
+            <a class="navbar-link" href="/tags">标签</a>
+            <a class="navbar-link" href="/about">关于</a>
+
+            {% if current_user %}
+                <div class="navbar-user">
+
+                    <!-- 点击头像直接更换 -->
+                    <button
+                        type="button"
+                        class="navbar-avatar-trigger"
+                        data-avatar-upload-trigger
+                        title="点击更换头像"
+                        aria-label="更换头像"
+                    >
+                        {% if current_user_avatar_url %}
+                        <img
+                            src="{{ current_user_avatar_url }}"
+                            alt="{{ current_user.nickname }}的头像"
+                            class="navbar-avatar"
+                        >
+                        {% else %}
+                        <span class="navbar-avatar navbar-avatar-placeholder">
+                            {{ current_user.nickname[0] if current_user.nickname else '?' }}
+                        </span>
+                        {% endif %}
+                    </button>
+
+                    <!-- 图片选择框 -->
+                    <input
+                        type="file"
+                        id="avatar-file-input"
+                        accept="image/*"
+                        hidden
+                    >
+
+                    <!-- 上传状态提示 -->
+                    <span
+                        class="avatar-upload-message"
+                        id="avatar-upload-message"
+                        role="status"
+                        aria-live="polite"
+                    ></span>
+
+                    <!-- 点击昵称修改 -->
+                    <button
+                        type="button"
+                        class="navbar-user-name"
+                        data-nickname-edit-trigger
+                        title="点击修改昵称"
+                    >
+                        {{ current_user.nickname }}
+                    </button>
+                </div>
+
+                <!-- 管理员专属入口 -->
+                {% if is_admin %}
+                <a
+                    class="navbar-link navbar-admin-link"
+                    href="/admin/"
+                >
+                    管理后台
+                </a>
+                {% endif %}
+
+                <button
+                    class="navbar-link navbar-logout"
+                    type="button"
+                    data-logout-button
+                >
+                    退出登录
+                </button>
+
+            {% else %}
+                <a class="navbar-link" href="/login">登录</a>
+                <a class="navbar-link" href="/register">注册</a>
+            {% endif %}
+        </div>
+
+        <!-- 右侧操作区 -->
+        <div class="navbar-actions">
+
+            <!-- 搜索入口 -->
+            <form
+                class="navbar-search"
+                action="/articles"
+                method="get"
+                role="search"
+            >
+                <label
+                    class="visually-hidden"
+                    for="navbar-search-input"
+                >
+                    搜索文章
+                </label>
+
+                <input
+                    id="navbar-search-input"
+                    type="search"
+                    name="q"
+                    value="{{ request.query_params.get('q', '') }}"
+                    placeholder="搜索文章..."
+                    autocomplete="off"
+                >
+
+                <!-- 保留当前分类筛选 -->
+                {% if request.query_params.get('category_id') %}
+                <input
+                    type="hidden"
+                    name="category_id"
+                    value="{{ request.query_params.get('category_id') }}"
+                >
+                {% endif %}
+
+                <!-- 保留当前标签筛选 -->
+                {% if request.query_params.get('tag_id') %}
+                <input
+                    type="hidden"
+                    name="tag_id"
+                    value="{{ request.query_params.get('tag_id') }}"
+                >
+                {% endif %}
+
+                <button type="submit" aria-label="搜索">
+                    <span
+                        class="search-icon"
+                        aria-hidden="true"
+                    ></span>
+                </button>
+            </form>
+
+            <!-- 移动端菜单按钮 -->
+            <button
+                class="navbar-toggle"
+                type="button"
+                aria-label="打开导航菜单"
+                aria-expanded="false"
+                aria-controls="navbar-menu"
+            >
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+        </div>
+    </nav>
+</header>

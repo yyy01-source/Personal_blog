@@ -1,0 +1,105 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}标签管理{% endblock %}
+
+{% block page_heading %}标签管理{% endblock %}
+
+{% block content %}
+
+<section class="article-list-card">
+
+    <div class="admin-section-header">
+        <h2>创建标签</h2>
+    </div>
+
+    {% if error %}
+    <div class="admin-alert admin-alert-error">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <form action="/admin/tags/create" method="post" class="admin-form">
+        <div class="form-group">
+            <label for="name">标签名称</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="请输入标签名称"
+                maxlength="50"
+                required
+            >
+        </div>
+
+        <button type="submit" class="admin-btn admin-btn-primary">
+            创建标签
+        </button>
+    </form>
+
+</section>
+
+<section class="article-list-card">
+
+    <div class="admin-section-header">
+        <h2>标签列表</h2>
+        <span>共 {{ tags|length }} 个标签</span>
+    </div>
+
+    {% if tags %}
+    <div class="table-responsive">
+        <table class="article-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>标签名称</th>
+                    <th>创建时间</th>
+                    <th>更新时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for tag in tags %}
+                <tr>
+                    <td>{{ tag.id }}</td>
+                    <td>{{ tag.name }}</td>
+                    <td>{{ tag.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ tag.updated_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        <a
+                            href="/admin/tags/{{ tag.id }}/edit"
+                            class="admin-btn admin-btn-secondary"
+                        >
+                            编辑
+                        </a>
+
+                        <form
+                            action="/admin/tags/{{ tag.id }}/delete"
+                            method="post"
+                            style="display: inline;"
+                            onsubmit="return confirm('确定删除这个标签吗？删除后文章仍然保留，但会解除该标签关联。');"
+                        >
+                            <button
+                                type="submit"
+                                class="admin-btn admin-btn-danger"
+                            >
+                                删除
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+    <div class="admin-empty-state">
+        <p>暂时还没有标签</p>
+    </div>
+    {% endif %}
+
+</section>
+
+{% endblock %}

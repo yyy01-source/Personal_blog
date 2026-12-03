@@ -1,0 +1,162 @@
+
+@'
+{% extends "admin/base.html" %}
+
+{% block title %}分类管理 - 博客后台{% endblock %}
+
+{% block page_heading %}分类管理{% endblock %}
+
+{% block content %}
+
+<section class="admin-page">
+
+    <div class="page-toolbar">
+        <div>
+            <span class="section-eyebrow">CONTENT MANAGEMENT</span>
+            <h2 class="page-title">分类管理</h2>
+            <p class="page-description">创建和管理博客文章分类。</p>
+        </div>
+    </div>
+
+    <!-- 创建分类 -->
+    <div class="article-list-card">
+        <div class="article-list-header">
+            <h3>创建分类</h3>
+        </div>
+
+        {% if error %}
+        <p class="form-error">{{ error }}</p>
+        {% endif %}
+
+        <form method="post" action="/admin/categories/create"
+              class="admin-form">
+
+            <div class="form-group">
+                <label for="name">分类名称 *</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    maxlength="50"
+                    placeholder="例如：Python"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="slug">分类 Slug</label>
+                <input
+                    type="text"
+                    id="slug"
+                    name="slug"
+                    maxlength="100"
+                    placeholder="留空则自动生成"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="description">分类描述</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    maxlength="255"
+                    rows="3"
+                    placeholder="简单介绍这个分类"
+                ></textarea>
+            </div>
+
+            <button type="submit" class="action-btn publish-btn">
+                创建分类
+            </button>
+
+        </form>
+    </div>
+
+    <!-- 分类列表 -->
+    <div class="article-list-card">
+
+        <div class="article-list-header">
+            <h3>全部分类</h3>
+            <span class="article-total">
+                共 {{ categories | length }} 个分类
+            </span>
+        </div>
+
+        {% if categories %}
+
+        <div class="article-table-wrapper">
+            <table class="article-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>分类名称</th>
+                        <th>Slug</th>
+                        <th>分类描述</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for category in categories %}
+                    <tr>
+                        <td>{{ category.id }}</td>
+                        <td>
+                            <strong>{{ category.name }}</strong>
+                        </td>
+                        <td>{{ category.slug }}</td>
+                        <td>
+                            {% if category.description %}
+                                {{ category.description }}
+                            {% else %}
+                                <span class="table-muted">暂无描述</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {{ category.created_at.strftime('%Y-%m-%d %H:%M') }}
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a
+                                    href="/admin/categories/{{ category.id }}/edit"
+                                    class="action-btn edit-btn"
+                                >
+                                    编辑
+                                </a>
+
+                                <form
+                                    method="post"
+                                    action="/admin/categories/{{ category.id }}/delete"
+                                    onsubmit="return confirm('确定要删除这个分类吗？删除后，关联文章仍会保留。');"
+                                >
+                                    <button
+                                        type="submit"
+                                        class="action-btn delete-btn"
+                                    >
+                                        删除
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="article-empty">
+            <p>还没有分类</p>
+            <span>创建第一个分类，方便整理博客文章。</span>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

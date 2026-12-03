@@ -1,0 +1,120 @@
+﻿
+<aside class="admin-sidebar" id="admin-sidebar">
+
+    <a href="/admin/" class="admin-brand">
+        <span class="admin-brand-mark">P.</span>
+        <span>
+            <strong>PERSONAL BLOG</strong>
+            <small>ADMINISTRATION</small>
+        </span>
+    </a>
+
+    <div class="sidebar-section">
+        <span class="sidebar-section-title">MAIN MENU</span>
+
+        <nav class="admin-nav">
+
+            <a href="/admin/"
+                class="admin-nav-item {% if request.url.path == '/admin/' %}active{% endif %}">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/>
+                        <rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/>
+                        <rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/>
+                        <rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>
+                    </svg>
+                </span>
+                <span>管理总览</span>
+            </a>
+
+            <a href="/admin/articles"
+                class="admin-nav-item {% if request.url.path.startswith('/admin/articles') %}active{% endif %}">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/>
+                        <path d="M14 3.5V8h4"/>
+                        <path d="M8.5 12h7M8.5 16h7"/>
+                    </svg>
+                </span>
+                <span>文章管理</span>
+            </a>
+
+            <a href="/admin/categories"
+                class="admin-nav-item {% if request.url.path.startswith('/admin/categories') %}active{% endif %}">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3.5 6.5a2 2 0 0 1 2-2h5l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/>
+                        <path d="M3.5 9h17"/>
+                    </svg>
+                </span>
+                <span>分类管理</span>
+            </a>
+
+            <a href="/admin/tags"
+                class="admin-nav-item {% if request.url.path.startswith('/admin/tags') %}active{% endif %}">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 13 13 20l-9-9V4h7Z"/>
+                        <circle cx="8" cy="8" r="1.2"/>
+                    </svg>
+                </span>
+                <span>标签管理</span>
+            </a>
+
+            <a href="/admin/comments"
+                class="admin-nav-item {% if request.url.path.startswith('/admin/comments') %}active{% endif %}">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-3.5 2v-5A7.5 7.5 0 1 1 20 11.5Z"/>
+                        <path d="M8 11.5h8M8 15h5"/>
+                    </svg>
+                </span>
+                <span>评论管理</span>
+            </a>
+
+            <a href="/admin/media"
+                class="admin-nav-item {% if request.url.path.startswith('/admin/media') %}active{% endif %}">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3.5" y="4" width="17" height="16" rx="2"/>
+                        <circle cx="9" cy="9" r="1.5"/>
+                        <path d="m20.5 15-5-5L6 19"/>
+                    </svg>
+                </span>
+                <span>媒体管理</span>
+            </a>
+
+            <a href="/admin/notifications"
+                class="admin-nav-item {% if request.url.path.startswith('/admin/notifications') %}active{% endif %}">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/>
+                        <path d="M10 21h4"/>
+                    </svg>
+                </span>
+                <span>通知中心</span>
+                <span class="notification-badge"
+                    id="notification-unread-badge"
+                    hidden></span>
+            </a>
+
+            <a href="/admin/about"
+                class="admin-nav-item {% if request.url.path.startswith('/admin/about') %}active{% endif %}">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="3.5"/>
+                        <path d="M5 20a7 7 0 0 1 14 0"/>
+                    </svg>
+                </span>
+                <span>关于我</span>
+            </a>
+
+        </nav>
+    </div>
+
+    <div class="sidebar-bottom">
+        <span>PERSONAL BLOG</span>
+        <small>管理后台</small>
+    </div>
+
+</aside>

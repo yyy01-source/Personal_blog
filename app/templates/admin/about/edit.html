@@ -1,0 +1,221 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}About 管理 - 博客后台{% endblock %}
+{% block page_heading %}About 管理{% endblock %}
+
+{% block content %}
+<section class="admin-page">
+
+    <!-- 页面标题 -->
+    <div class="page-toolbar">
+        <div>
+            <span class="section-eyebrow">ABOUT MANAGEMENT</span>
+            <h2 class="page-title">个人介绍管理</h2>
+            <p class="page-description">
+                编辑个人介绍内容，并设置 About 页面的头像。
+            </p>
+        </div>
+
+        <a href="/" class="admin-back-link" target="_blank">
+            查看前台
+        </a>
+    </div>
+
+    <div class="article-list-card">
+
+        <!-- About 编辑表单 -->
+        <form method="post"
+              action="/admin/about"
+              id="about-edit-form"
+              class="about-edit-form">
+
+            <!-- 个人头像 -->
+            <div class="form-group">
+                <label>个人头像</label>
+
+                <div class="about-avatar-editor">
+
+                    <!-- 当前头像预览 -->
+                    <div class="about-avatar-preview">
+                        <img
+                            id="about-avatar-preview-img"
+                            src="{{ about.avatar_url or '' }}"
+                            alt="个人头像预览"
+                            {% if not about.avatar_url %}hidden{% endif %}
+                        >
+
+                        <div
+                            id="about-avatar-placeholder"
+                            class="about-avatar-placeholder"
+                            {% if about.avatar_url %}hidden{% endif %}
+                        >
+                            暂无头像
+                        </div>
+                    </div>
+
+                    <!-- 头像操作 -->
+                    <div class="about-avatar-actions">
+                        <button
+                            type="button"
+                            id="open-about-media-picker"
+                            class="admin-btn admin-btn-secondary"
+                        >
+                            从媒体库选择
+                        </button>
+
+                        <button
+                            type="button"
+                            id="clear-about-avatar"
+                            class="admin-btn admin-btn-danger"
+                        >
+                            清除头像
+                        </button>
+
+                        <small>
+                            请选择媒体库中已有的图片作为个人头像。
+                        </small>
+                    </div>
+
+                </div>
+
+                <!--
+                    头像资源 ID：
+                    unchanged：保持当前头像
+                    数字：使用指定媒体资源
+                    clear：清除当前头像
+                -->
+                <input
+                    type="hidden"
+                    id="about-avatar-asset-id"
+                    name="avatar_asset_id"
+                    value="unchanged"
+                >
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Markdown 个人介绍 -->
+            <div class="form-group">
+                <label for="about-content">
+                    个人介绍内容 <span>*</span>
+                </label>
+
+                <small>
+                    支持 Markdown 语法，最多 5000 个字符。
+                </small>
+
+                <!-- 正文图片操作 -->
+                <div class="about-content-toolbar">
+
+                    <button
+                        type="button"
+                        id="upload-about-content-image"
+                        class="admin-btn admin-btn-secondary"
+                    >
+                        上传图片
+                    </button>
+
+                    <button
+                        type="button"
+                        id="insert-about-content-image"
+                        class="admin-btn admin-btn-secondary"
+                    >
+                        从媒体库插入
+                    </button>
+
+                    <span id="about-image-upload-status"></span>
+
+                </div>
+
+                <!-- 隐藏的本地图片选择框 -->
+                <input
+                    type="file"
+                    id="about-content-image-file"
+                    accept="image/jpeg,image/png,image/webp"
+                    hidden
+                >
+
+                <!-- Markdown 正文 -->
+                <textarea
+                    id="about-content"
+                    name="content"
+                    rows="24"
+                    maxlength="5000"
+                    required
+                >{{ about.content }}</textarea>
+            </div>
+
+            <!-- 表单操作 -->
+            <div class="article-edit-actions">
+                <a href="/" class="action-btn cancel-btn" target="_blank">
+                    取消
+                </a>
+
+                <button type="submit" class="action-btn publish-btn">
+                    保存修改
+                </button>
+            </div>
+
+        </form>
+    </div>
+</section>
+
+<!--
+    About 专用媒体库弹窗。
+    放在编辑表单外部，避免出现嵌套表单。
+-->
+<div
+    id="about-media-picker-modal"
+    class="media-picker-modal"
+    hidden
+>
+    <div class="media-picker-dialog">
+
+        <div class="media-picker-header">
+            <h3 id="about-media-picker-title">选择个人头像</h3>
+
+            <button
+                type="button"
+                id="close-about-media-picker"
+                class="media-picker-close"
+                aria-label="关闭"
+            >
+                ×
+            </button>
+        </div>
+
+        {% if media_assets %}
+        <div class="media-picker-grid">
+
+            {% for media in media_assets %}
+            <button
+                type="button"
+                class="media-picker-item about-media-picker-item"
+                data-media-id="{{ media.id }}"
+                data-image-url="{{ media.url }}"
+                data-image-alt="{{ media.original_filename or '图片' }}"
+            >
+                <img
+                    src="{{ media.url }}"
+                    alt="{{ media.original_filename or '图片' }}"
+                >
+
+                <span>
+                    {{ media.original_filename or '未命名图片' }}
+                </span>
+            </button>
+            {% endfor %}
+
+        </div>
+        {% else %}
+        <div class="media-picker-empty">
+            <p>媒体库暂时没有图片</p>
+            <span>可以直接上传图片，或前往媒体管理上传。</span>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

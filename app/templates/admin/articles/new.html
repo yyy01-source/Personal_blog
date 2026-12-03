@@ -1,0 +1,148 @@
+{% extends "admin/base.html" %}
+
+{% block title %}新建文章 - 博客后台{% endblock %}
+{% block page_heading %}新建文章{% endblock %}
+
+{% block content %}
+<section class="admin-page">
+    <div class="page-toolbar">
+        <div>
+            <span class="section-eyebrow">CONTENT MANAGEMENT</span>
+            <h2 class="page-title">新建文章</h2>
+            <p class="page-description">撰写文章内容，设置分类、标签和封面。</p>
+        </div>
+        <a href="/admin/articles" class="admin-back-link">返回文章列表</a>
+    </div>
+
+    <div class="article-list-card">
+        <form method="post"
+              action="/admin/articles/new"
+              class="article-edit-form">
+
+            <div class="form-group">
+                <label for="title">文章标题 <span>*</span></label>
+                <input type="text" id="title" name="title"
+                       maxlength="200" required>
+            </div>
+
+            <div class="form-group">
+                <label for="slug">文章 Slug</label>
+                <input type="text" id="slug" name="slug"
+                       maxlength="255"
+                       placeholder="留空时根据标题自动生成">
+                <small>用于生成文章访问地址，留空时系统会自动生成。</small>
+            </div>
+
+            <div class="form-group">
+                <label for="summary">文章摘要</label>
+                <textarea id="summary" name="summary"
+                          rows="3" maxlength="500"
+                          placeholder="留空时自动截取正文前 200 个字符"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="content">文章正文 <span>*</span></label>
+
+                <div class="article-content-toolbar">
+                    <button type="button" id="insert-content-image"
+                            class="action-btn">
+                        插入正文图片
+                    </button>
+                    <small>选择媒体库图片，将 Markdown 图片语法插入正文。</small>
+                </div>
+
+                <textarea id="content" name="content"
+                          rows="20" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="cover_image">封面图片地址</label>
+
+                <div class="cover-image-input-group">
+                    <input type="text" id="cover_image"
+                           name="cover_image" maxlength="255"
+                           placeholder="请输入图片 URL">
+
+                    <button type="button" id="open-media-picker"
+                            class="action-btn">
+                        从媒体库选择
+                    </button>
+                </div>
+
+                <div id="cover-image-preview"
+                     class="cover-image-preview" hidden>
+                    <img id="cover-image-preview-img"
+                         src="" alt="文章封面预览">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="category_id">文章分类</label>
+                <select id="category_id" name="category_id">
+                    <option value="0" selected>不设置分类</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}">
+                        {{ category.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>文章标签</label>
+                <div class="article-tag-options">
+                    {% for tag in tags %}
+                    <label class="article-tag-option">
+                        <input type="checkbox" name="tag_ids"
+                               value="{{ tag.id }}">
+                        <span>{{ tag.name }}</span>
+                    </label>
+                    {% else %}
+                    <span class="table-muted">暂无可选标签</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="article-edit-actions">
+                <a href="/admin/articles" class="action-btn cancel-btn">取消</a>
+                <button type="submit" class="action-btn publish-btn">
+                    保存为草稿
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<div id="media-picker-modal"
+     class="media-picker-modal" hidden>
+
+    <div class="media-picker-dialog">
+        <div class="media-picker-header">
+            <h3>选择封面图片</h3>
+            <button type="button" id="close-media-picker"
+                    class="media-picker-close" aria-label="关闭">
+                ×
+            </button>
+        </div>
+
+        {% if media_assets %}
+        <div class="media-picker-grid">
+            {% for media in media_assets %}
+            <button type="button" class="media-picker-item"
+                    data-image-url="{{ media.url }}"
+                    data-image-alt="{{ media.original_filename or '博客图片' }}">
+                <img src="{{ media.url }}"
+                     alt="{{ media.original_filename or '博客图片' }}">
+                <span>{{ media.original_filename or '未命名图片' }}</span>
+            </button>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="media-picker-empty">
+            <p>媒体库暂时没有图片</p>
+            <span>请先前往媒体管理上传图片。</span>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

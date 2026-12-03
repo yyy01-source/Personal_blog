@@ -1,0 +1,69 @@
+﻿{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="admin-page">
+    <div class="page-header">
+        <div>
+            <h1>编辑分类</h1>
+            <p>修改分类的基本信息</p>
+        </div>
+        <a href="/admin/categories" class="btn btn-secondary">
+            返回分类列表
+        </a>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-error">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <div class="admin-card">
+        <form method="post" action="/admin/categories/{{ category.id }}/edit">
+            <div class="form-group">
+                <label for="name">分类名称 <span>*</span></label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value="{{ category.name }}"
+                    maxlength="50"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="slug">Slug</label>
+                <input
+                    type="text"
+                    id="slug"
+                    name="slug"
+                    value="{{ category.slug }}"
+                    maxlength="100"
+                >
+                <small>留空表示保留当前 Slug。</small>
+            </div>
+
+            <div class="form-group">
+                <label for="description">分类描述</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="4"
+                    maxlength="255"
+                >{{ category.description or '' }}</textarea>
+                <small>留空表示清空分类描述。</small>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    保存修改
+                </button>
+                <a href="/admin/categories" class="btn btn-secondary">
+                    取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

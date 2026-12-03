@@ -1,0 +1,43 @@
+
+{% extends "base.html" %}
+
+{% block title %}关于我 - 个人博客{% endblock %}
+{% block description %}了解博主的个人经历、技术方向与博客创作初衷。{% endblock %}
+
+{% block content %}
+<div class="container about-page">
+
+    <!-- About 页面头部 -->
+    <header class="about-header">
+        {% if about.avatar_url %}
+        <div class="about-avatar">
+            <img
+                src="{{ about.avatar_url }}"
+                alt="博主头像"
+                loading="lazy"
+            >
+        </div>
+        {% endif %}
+
+        <div class="about-header-content">
+            <span class="about-eyebrow">ABOUT ME</span>
+            <h1>关于我</h1>
+            <p>欢迎来到我的个人博客</p>
+        </div>
+    </header>
+
+    <!-- About 正文 -->
+    <main class="about-content">
+        {{ about_html | safe }}
+    </main>
+
+    <!-- 最后更新时间 -->
+    <footer class="about-footer">
+        <time datetime="{{ about.updated_at.isoformat() }}">
+            最后更新于
+            {{ about.updated_at.strftime('%Y-%m-%d %H:%M') }}
+        </time>
+    </footer>
+
+</div>
+{% endblock %}

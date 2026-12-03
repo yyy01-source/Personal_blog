@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} - 个人博客{% endblock %}
+{% block description %}{{ article.summary or article.title }}{% endblock %}
+
+{% block content %}
+<div class="container article-detail-page">
+    <article class="article-detail">
+        <!-- 文章头部 -->
+        <header class="article-detail-header">
+            <h1>{{ article.title }}</h1>
+
+            <!-- ✨ 美化后的草稿提示栏 -->
+            {% if article.status != "published" %}
+            <div style="display:flex;align-items:center;gap:10px;background-color:#f4f6f0;border:1px solid #dde2d6;color:#586b60;padding:12px 16px;border-radius:12px;margin:16px 0;font-size:14px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 8V12M12 16H12.01M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="#647d70" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <div>
+                    <strong>草稿预览</strong>
+                    <span style="opacity:0.8;margin-left:6px;">仅管理员可见，文章尚未发布</span>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="article-detail-meta">
+                {% if article.published_at %}
+                <time datetime="{{ article.published_at.isoformat() }}">
+                    {{ article.published_at.strftime('%Y-%m-%d %H:%M') }}
+                </time>
+                {% else %}
+                <span style="color:#647d70;">草稿 · 未发布</span>
+                {% endif %}
+
+                {% if article.category %}
+                <a href="/articles?category_id={{ article.category.id }}"
+                   class="article-category">
+                    {{ article.category.name }}
+                </a>
+                {% endif %}
+            </div>
+
+            {% if article.tags %}
+            <div class="article-detail-tags">
+                {% for tag in article.tags %}
+                <a href="/articles?tag_id={{ tag.id }}" class="article-tag">
+                    {{ tag.name }}
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </header>
+
+        <!-- 文章正文 -->
+        <div class="article-content">
+            {{ article_html | safe }}
+        </div>
+    </article>
+
+    <!-- 评论区域：草稿文章不显示评论 -->
+    {% if article.status == "published" %}
+    <section class="article-comments" id="comments"
+             data-article-id="{{ article.id }}">
+        <div class="comments-header">
+            <h2>评论</h2>
+            <span id="comments-count">{{ comments | length }} 条评论</span>
+        </div>
+
+        <!-- 评论列表 -->
+        <div class="comment-list" id="comment-list">
+            {% for comment in comments %}
+            <article class="comment-item"
+                     id="comment-{{ comment.id }}"
+                     data-comment-id="{{ comment.id }}">
+
+                <div class="comment-header">
+                    <div class="comment-author-info">
+                        {% if comment.user.avatar_url %}
+                        <img
+                            src="{{ comment.user.avatar_url }}"
+                            alt="{{ comment.user.nickname }}的头像"
+                            class="comment-avatar"
+                        >
+                        {% else %}
+                        <div class="comment-avatar comment-avatar-placeholder">
+                            {{ comment.user.nickname[0] if comment.user.nickname else '?' }}
+                        </div>
+                        {% endif %}
+
+                        <strong class="comment-author">
+                            {{ comment.user.nickname }}
+                        </strong>
+                    </div>
+
+                    <time datetime="{{ comment.created_at.isoformat() }}">
+                        {{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}
+                    </time>
+                </div>
+
+                <div class="comment-content">{{ comment.content }}</div>
+
+                {% if current_user and (current_user.id == comment.user.id or is_admin) %}
+                <button type="button"
+                        class="comment-delete"
+                        data-delete-comment="{{ comment.id }}">
+                    删除
+                </button>
+                {% endif %}
+            </article>
+            {% endfor %}
+
+            {% if not comments %}
+            <div class="empty-comments">
+                暂无评论，欢迎参与讨论。
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- 评论表单 -->
+        <div class="comment-form-section">
+            {% if current_user %}
+            <h3>发表评论</h3>
+
+            <form id="comment-form">
+                <textarea
+                    name="content"
+                    id="comment-content"
+                    placeholder="写下你的评论..."
+                    minlength="1"
+                    maxlength="1000"
+                    required
+                ></textarea>
+
+                <button type="submit" id="comment-submit">
+                    发表评论
+                </button>
+
+                <p id="comment-message" role="status"></p>
+            </form>
+            {% else %}
+            <h3>参与讨论</h3>
+            <p>
+                <a href="/login">登录</a>
+                后即可发表评论。
+            </p>
+            {% endif %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

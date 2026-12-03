@@ -1,0 +1,53 @@
+
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="admin-page">
+    <div class="page-toolbar">
+        <div>
+            <span class="section-eyebrow">TAG MANAGEMENT</span>
+            <h1 class="page-title">编辑标签</h1>
+            <p class="page-description">修改标签名称，更新标签信息</p>
+        </div>
+        <a href="/admin/tags" class="admin-back-link">
+            返回标签列表
+        </a>
+    </div>
+
+    {% if error %}
+    <div class="admin-alert admin-alert-error">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <div class="article-list-card">
+        <form
+            method="post"
+            action="/admin/tags/{{ tag.id }}/edit"
+            class="admin-form"
+        >
+            <div class="form-group">
+                <label for="name">标签名称 <span>*</span></label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value="{{ form_data.name if form_data else tag.name }}"
+                    maxlength="50"
+                    required
+                >
+                <small>请输入一个简洁、易于识别的标签名称。</small>
+            </div>
+
+            <div class="article-edit-actions">
+                <button type="submit" class="action-btn publish-btn">
+                    保存修改
+                </button>
+                <a href="/admin/tags" class="action-btn cancel-btn">
+                    取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

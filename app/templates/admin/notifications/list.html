@@ -1,0 +1,128 @@
+
+{# 继承后台公共布局，自动获得侧边栏、顶部栏和底部区域 #}
+{% extends "admin/base.html" %}
+
+{# 设置浏览器标题 #}
+{% block title %}通知中心 - 博客后台{% endblock %}
+
+{# 设置后台顶部栏标题 #}
+{% block page_heading %}通知中心{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+
+    {# 页面标题区域 #}
+    <div class="page-toolbar">
+        <div>
+            <span class="section-eyebrow">NOTIFICATIONS</span>
+            <h2 class="page-title">通知中心</h2>
+            <p class="page-description">
+                在这里查看用户评论带来的通知。
+            </p>
+        </div>
+    </div>
+
+    {# 通知数量概览 #}
+    <div class="notification-overview">
+        <div class="notification-stat">
+            <span class="notification-stat-label">全部通知</span>
+            <strong class="notification-stat-value">
+                {{ notifications | length }}
+            </strong>
+        </div>
+
+        <div class="notification-stat">
+            <span class="notification-stat-label">未读通知</span>
+            <strong class="notification-stat-value">
+                {{ unread_count }}
+            </strong>
+        </div>
+    </div>
+
+    {# 通知列表卡片 #}
+    <section class="article-list-card notification-list-card">
+
+        <div class="article-list-header">
+            <h3>最近通知</h3>
+            <span class="article-total">
+                共 {{ notifications | length }} 条
+            </span>
+        </div>
+
+        {% if notifications %}
+
+            <div class="notification-list">
+
+                {% for notification in notifications %}
+
+                    {# 根据 is_read 判断通知状态 #}
+                    <a
+                        href="/admin/notifications/{{ notification.id }}/open"
+                        class="notification-item
+                        {% if not notification.is_read %}unread{% endif %}"
+                    >
+
+                        <div class="notification-item-main">
+
+                            {# 评论者可能已经注销，因此昵称允许为空 #}
+                            <div class="notification-message">
+                                <strong>
+                                    {{ notification.actor_nickname or "用户已注销" }}
+                                </strong>
+                                <span>评论了你的文章</span>
+                            </div>
+
+                            {# 显示被评论文章的标题 #}
+                            <div class="notification-article">
+                                {{ notification.article_title }}
+                            </div>
+
+                            {# 显示评论时间 #}
+                            <div class="notification-time">
+                                {{ notification.created_at.strftime("%Y-%m-%d %H:%M") }}
+                            </div>
+
+                            {# 评论被删除后，通知仍然保留 #}
+                            {% if notification.comment_id is none %}
+                                <div class="notification-hint">
+                                    原评论已删除，点击查看文章
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                        <div class="notification-item-status">
+
+                            {% if notification.is_read %}
+                                <span class="notification-status read">
+                                    已读
+                                </span>
+                            {% else %}
+                                <span class="notification-status unread">
+                                    未读
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            {# 没有通知时显示空状态 #}
+            <div class="notification-empty">
+                <div class="notification-empty-icon">♧</div>
+                <h3>暂时没有通知</h3>
+                <p>当有用户发表评论时，通知会显示在这里。</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+{% endblock %}

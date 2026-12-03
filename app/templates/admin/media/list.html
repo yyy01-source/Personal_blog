@@ -1,0 +1,147 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}媒体管理 - 博客后台{% endblock %}
+
+{% block page_heading %}媒体管理{% endblock %}
+
+{% block content %}
+
+<section class="admin-page">
+
+    <!-- 页面标题 -->
+    <div class="page-toolbar">
+        <div>
+            <span class="section-eyebrow">MEDIA MANAGEMENT</span>
+            <h2 class="page-title">媒体库</h2>
+            <p class="page-description">统一管理博客中使用的图片资源。</p>
+        </div>
+    </div>
+
+    <!-- 操作反馈 -->
+    {% if request.query_params.get("success") == "uploaded" %}
+        <div class="media-message success">
+            图片上传成功。
+        </div>
+    {% elif request.query_params.get("success") == "deleted" %}
+        <div class="media-message success">
+            图片删除成功。
+        </div>
+    {% elif request.query_params.get("error") == "upload_failed" %}
+        <div class="media-message error">
+            图片上传失败，请检查图片格式和大小。
+        </div>
+    {% elif request.query_params.get("error") == "delete_failed" %}
+        <div class="media-message error">
+            图片正在被其他内容引用，或资源不存在，无法删除。
+        </div>
+    {% endif %}
+
+    <!-- 图片上传区域 -->
+    <div class="media-upload-card">
+        <div class="media-card-heading">
+            <div>
+                <h3>上传图片</h3>
+                <p>支持 JPEG、PNG、WEBP 格式，单张图片不超过 5MB。</p>
+            </div>
+        </div>
+
+        <form method="post"
+              action="/admin/media/upload"
+              enctype="multipart/form-data"
+              class="media-upload-form">
+
+            <input type="file"
+                   name="file"
+                   accept="image/jpeg,image/png,image/webp"
+                   required>
+
+            <button type="submit" class="media-upload-btn">
+                上传图片
+            </button>
+        </form>
+    </div>
+
+    <!-- 媒体资源列表 -->
+    <div class="media-library-card">
+
+        <div class="media-library-header">
+            <div>
+                <h3>全部图片</h3>
+                <p>管理已经上传到博客的图片资源。</p>
+            </div>
+
+            <span class="media-total">
+                共 {{ media_assets | length }} 张图片
+            </span>
+        </div>
+
+        {% if media_assets %}
+
+        <div class="media-grid">
+
+            {% for media in media_assets %}
+
+            <div class="media-item">
+
+                <!-- 图片预览 -->
+                <div class="media-preview">
+                    <img src="{{ media.url }}"
+                         alt="{{ media.original_filename or '博客图片' }}">
+                </div>
+
+                <!-- 图片信息 -->
+                <div class="media-info">
+
+                    <strong class="media-filename">
+                        {{ media.original_filename or '未命名图片' }}
+                    </strong>
+
+                    <div class="media-meta">
+                        <span>{{ media.content_type }}</span>
+                        <span>{{ "%.1f"|format(media.size_bytes / 1024) }} KB</span>
+                    </div>
+
+                    <small>
+                        {{ media.created_at.strftime('%Y-%m-%d %H:%M') }}
+                    </small>
+                    <!-- 复制图片 URL -->
+                    <button type="button"
+                            class="media-copy-btn"
+                            data-copy-url="{{ media.url }}">
+                        复制 URL
+                    </button>
+                    <!-- 删除操作 -->
+                    <form method="post"
+                          action="/admin/media/{{ media.id }}/delete"
+                          onsubmit="return confirm('确定要删除这张图片吗？');">
+
+                        <button type="submit" class="media-delete-btn">
+                            删除图片
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <!-- 空状态 -->
+        <div class="media-empty">
+            <p>媒体库还是空的</p>
+            <span>上传第一张图片，开始管理博客图片资源。</span>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

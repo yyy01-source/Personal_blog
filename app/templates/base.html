@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}个人博客{% endblock %}</title>
+
+    <meta
+        name="description"
+        content="{% block description %}记录技术，也记录生活。{% endblock %}"
+    >
+
+    <meta name="author" content="{% block author %}个人博客{% endblock %}">
+
+    <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
+
+    <link rel="icon" href="{{ url_for('static', path='images/favicon.ico') }}">
+
+    <!-- 前台全局样式 -->
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='css/frontend.css') }}"
+    >
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <!-- 页面顶部导航 -->
+    {% block navbar %}
+        {% include "components/navbar.html" %}
+    {% endblock %}
+
+    <!-- 页面主体 -->
+    <main id="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- 页面底部 -->
+    {% block footer %}
+        {% include "components/footer.html" %}
+    {% endblock %}
+
+    <!-- 前台全局脚本 -->
+    <script src="{{ url_for('static', path='js/frontend.js') }}" defer></script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

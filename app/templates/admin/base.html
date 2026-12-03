@@ -1,0 +1,81 @@
+﻿
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}博客后台{% endblock %}</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='css/admin.css') }}"
+    >
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="admin-body">
+
+    <div class="admin-layout">
+
+        {% include "admin/components/sidebar.html" %}
+
+        <div class="admin-main">
+
+            <header class="admin-header">
+                <div class="admin-header-left">
+                    <button
+                        type="button"
+                        class="sidebar-toggle"
+                        id="sidebar-toggle"
+                        aria-label="切换侧边栏"
+                    >
+                        ☰
+                    </button>
+
+                    <div>
+                        <span class="admin-header-label">BLOG MANAGEMENT</span>
+                        <h1>{% block page_heading %}后台管理{% endblock %}</h1>
+                    </div>
+                </div>
+
+                <div class="admin-header-right">
+                    <button
+                        type="button"
+                        class="admin-user-name"
+                        data-nickname-edit-trigger
+                        title="点击修改昵称"
+                    >
+                        {{ current_admin.nickname }}
+                    </button>
+
+                    <a href="/" class="admin-back-link">
+                        返回前台
+                    </a>
+
+                    <button
+                        type="button"
+                        class="admin-logout-button"
+                        data-logout-button
+                    >
+                        退出登录
+                    </button>
+                </div>
+            </header>
+
+            <main class="admin-content">
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="admin-footer">
+                <span>Personal Blog Management System</span>
+            </footer>
+
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', path='js/admin.js') }}" defer></script>
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

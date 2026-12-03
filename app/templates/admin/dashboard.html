@@ -1,0 +1,146 @@
+﻿
+{% extends "admin/base.html" %}
+
+{% block title %}管理总览 - 博客后台{% endblock %}
+
+{% block page_heading %}管理总览{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-welcome">
+    <div>
+        <span class="section-eyebrow">OVERVIEW</span>
+        <h2>欢迎回来，{{ current_admin.nickname }}</h2>
+        <p>这里是你的博客管理中心。</p>
+    </div>
+    <div class="welcome-decoration">BLOG.</div>
+</section>
+
+<section class="dashboard-section">
+
+    <div class="section-title">
+        <div>
+            <span class="section-eyebrow">STATISTICS</span>
+            <h2>数据概览</h2>
+        </div>
+    </div>
+
+    <div class="statistics-grid">
+
+        <div class="statistics-card">
+            <span class="statistics-label">文章总数</span>
+            <strong>{{ article_count }}</strong>
+            <span class="statistics-description">全部文章</span>
+        </div>
+
+        <div class="statistics-card">
+            <span class="statistics-label">已发布文章</span>
+            <strong>{{ published_article_count }}</strong>
+            <span class="statistics-description">公开展示</span>
+        </div>
+
+        <div class="statistics-card">
+            <span class="statistics-label">评论总数</span>
+            <strong>{{ comment_count }}</strong>
+            <span class="statistics-description">全部评论</span>
+        </div>
+
+        <div class="statistics-card">
+            <span class="statistics-label">未读通知</span>
+            <strong>{{ unread_notification_count }}</strong>
+            <span class="statistics-description">等待处理</span>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="dashboard-section">
+
+    <div class="section-title">
+        <div>
+            <span class="section-eyebrow">QUICK ACCESS</span>
+            <h2>常用操作</h2>
+        </div>
+    </div>
+
+    <div class="quick-access-grid">
+
+        <!-- 写文章 -->
+        <a href="/admin/articles/new" class="quick-access-item">
+            <span class="quick-access-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.7"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+            </span>
+            <span class="quick-access-content">
+                <strong>写文章</strong>
+                <small>创作一篇新的博客文章</small>
+            </span>
+            <span class="quick-access-arrow">↗</span>
+        </a>
+
+        <!-- 文章管理 -->
+        <a href="/admin/articles" class="quick-access-item">
+            <span class="quick-access-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.7"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 6h13M8 12h13M8 18h13"/>
+                    <path d="M3 6h.01M3 12h.01M3 18h.01"/>
+                </svg>
+            </span>
+            <span class="quick-access-content">
+                <strong>文章管理</strong>
+                <small>查看和管理已有文章</small>
+            </span>
+            <span class="quick-access-arrow">↗</span>
+        </a>
+
+        <!-- 评论管理 -->
+        <a href="/admin/comments" class="quick-access-item">
+            <span class="quick-access-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.7"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8
+                             8.5 8.5 0 0 1-7.6 4.7
+                             8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7
+                             a8.4 8.4 0 0 1-.9-3.8
+                             8.5 8.5 0 0 1 4.7-7.6
+                             8.4 8.4 0 0 1 3.8-.9h.5
+                             a8.5 8.5 0 0 1 8 8v.5z"/>
+                </svg>
+            </span>
+            <span class="quick-access-content">
+                <strong>评论管理</strong>
+                <small>查看读者留言与互动</small>
+            </span>
+            <span class="quick-access-arrow">↗</span>
+        </a>
+
+        <!-- 媒体管理 -->
+        <a href="/admin/media" class="quick-access-item">
+            <span class="quick-access-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.7"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <path d="m21 15-5-5L5 21"/>
+                </svg>
+            </span>
+            <span class="quick-access-content">
+                <strong>媒体管理</strong>
+                <small>管理博客图片与媒体资源</small>
+            </span>
+            <span class="quick-access-arrow">↗</span>
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

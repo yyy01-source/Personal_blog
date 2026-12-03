@@ -1,0 +1,62 @@
+
+{% extends "base.html" %}
+
+{% block title %}文章分类 - 个人博客{% endblock %}
+
+{% block description %}浏览博客中的所有文章分类。{% endblock %}
+
+{% block content %}
+<div class="container article-list-page category-page">
+
+    <header class="page-header">
+        <h1>文章分类</h1>
+        <p>按照不同主题，探索感兴趣的文章。</p>
+        <span>共 {{ categories|length }} 个分类</span>
+    </header>
+
+    <div class="article-list-layout">
+        <section class="article-list-content">
+
+            {% if categories %}
+            <div class="article-list">
+
+                {% for category in categories %}
+                <article class="article-card">
+                    <div class="article-card-body">
+
+                        <h2 class="article-card-title">
+                            <a href="/articles?category_id={{ category.id }}">
+                                {{ category.name }}
+                            </a>
+                        </h2>
+
+                        {% if category.description %}
+                        <p class="article-summary">
+                            {{ category.description }}
+                        </p>
+                        {% endif %}
+
+                        <div class="article-meta">
+                            <span>
+                                {{ category_counts.get(category.id, 0) }} 篇文章
+                            </span>
+                        </div>
+
+                    </div>
+                </article>
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+            <div class="empty-articles">
+                <h2>暂无分类</h2>
+                <p>目前还没有创建任何文章分类。</p>
+            </div>
+            {% endif %}
+
+        </section>
+    </div>
+
+</div>
+{% endblock %}
