@@ -250,6 +250,8 @@ def article_detail(
             slug=slug,
             current_user=current_user,
         )
+        # 访问详情页，增加文章浏览量
+        article_service.increment_view(article.id)
     except ValueError as exc:
         raise HTTPException(
             status_code=404,
