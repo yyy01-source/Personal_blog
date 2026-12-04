@@ -4379,3 +4379,43 @@ select:focus-visible {
         font-size: 23px;
     }
 }
+
+
+/* =========================================================
+   24. 修复文章列表页移动端响应式布局
+   ========================================================= */
+
+@media (max-width: 768px) {
+
+    /* 修复桌面端高优先级选择器覆盖移动端布局的问题 */
+    .article-list-page:not(.category-page):not(.tag-page) .article-list-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 30px;
+    }
+
+    /* 侧边栏在移动端横向排列 */
+    .article-list-page:not(.category-page):not(.tag-page) .article-sidebar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 14px;
+    }
+
+    .article-list-page:not(.category-page):not(.tag-page) .article-list-content {
+        width: 100%;
+        min-width: 0;
+    }
+
+    /* 确保文章卡片内部空间可以正常收缩 */
+    .article-list-page:not(.category-page):not(.tag-page) .article-card {
+        min-width: 0;
+    }
+}
+
+@media (max-width: 520px) {
+
+    /* 手机窄屏下，分类和标签上下排列 */
+    .article-list-page:not(.category-page):not(.tag-page) .article-sidebar {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
