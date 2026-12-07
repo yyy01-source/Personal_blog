@@ -54,3 +54,4 @@ Pillow==11.3.0
 # ==========================
 Markdown
 bleach
+starlette

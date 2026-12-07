@@ -3,7 +3,7 @@ APIRouter：FastAPI 用来拆分多个模块接口（用户、文章、认证分
 Router:对外暴露接口地址，接收 HTTP 请求，调用 Service 业务层，捕获异常并返回响应
 """
 
-from fastapi import APIRouter,Depends,HTTPException,status
+from fastapi import APIRouter,Depends
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
@@ -56,14 +56,7 @@ def get_user(
     service: UserService = Depends(get_user_service),
 ) -> UserPublicResponse:
     """根据用户 ID 获取用户资料"""
-    try:
-        return service.get_public_user_response(user_id)
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(exc),
-        ) from exc
-        # 保留原始异常堆栈信息，方便开发环境查看报错日志
+    return service.get_public_user_response(user_id)
 
 
 @router.put(
@@ -77,16 +70,10 @@ def update_profile(
     service: UserService = Depends(get_user_service),
 ) -> UserResponse:
     """修改当前登录用户的资料"""
-    try:
-        return service.update_profile(
+    return service.update_profile(
             user_id=current_user.id,
             user_data=user_data,
         )
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(exc),
-        ) from exc
 
 
 @router.put(
@@ -100,13 +87,8 @@ def update_avatar(
     service: UserService = Depends(get_user_service),
 ) -> UserResponse:
     """修改当前登录用户的头像"""
-    try:
-        return service.update_avatar(
+    return service.update_avatar(
             user_id=current_user.id,
             avatar_asset_id=avatar_data.avatar_asset_id,
         )
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(exc),
-        ) from exc
+

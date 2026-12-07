@@ -196,7 +196,7 @@ def test_admin_update_about_invalid_avatar_id(
         follow_redirects=False,
     )
 
-    assert response.status_code == 400
+    assert response.status_code == 404
 
 
 def test_update_about_without_login(

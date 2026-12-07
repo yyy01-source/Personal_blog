@@ -1,6 +1,11 @@
 
 import pytest
 
+from app.core.exceptions import (
+    NotFoundError,
+    BusinessValidationError,
+    PermissionDeniedError,
+)
 from app.modules.comments.schemas import CommentResponse
 from app.modules.comments.service import CommentService
 from app.modules.articles.models import ArticleStatus
@@ -31,7 +36,7 @@ def test_create_comment_article_not_found(db, normal_user):
     """文章不存在时不能发表评论"""
     service = CommentService(db)
 
-    with pytest.raises(ValueError, match="文章不存在"):
+    with pytest.raises(NotFoundError):
         service.create_comment(
             article_id=999,
             content="测试评论",
@@ -49,7 +54,7 @@ def test_create_comment_article_not_published(
     )
     service = CommentService(db)
 
-    with pytest.raises(ValueError, match="文章未发布"):
+    with pytest.raises(BusinessValidationError):
         service.create_comment(
             article_id=article.id,
             content="测试评论",
@@ -96,7 +101,7 @@ def test_list_comments_article_not_found(db):
     """查询不存在文章的评论时抛出异常"""
     service = CommentService(db)
 
-    with pytest.raises(ValueError, match="文章不存在"):
+    with pytest.raises(NotFoundError):
         service.list_comments(999)
 
 
@@ -108,7 +113,7 @@ def test_list_comments_draft_article(db, create_article):
     )
     service = CommentService(db)
 
-    with pytest.raises(ValueError):
+    with pytest.raises(NotFoundError, match="文章不存在"):
         service.list_comments(article.id)
 
 
@@ -170,7 +175,7 @@ def test_delete_comment_without_permission(
         current_user=normal_user,
     )
 
-    with pytest.raises(PermissionError, match="没有权限删除该评论"):
+    with pytest.raises(PermissionDeniedError):
         service.delete_comment(
             comment_id=comment.id,
             current_user=other_user,
@@ -184,7 +189,7 @@ def test_delete_comment_not_found(db, normal_user):
     """删除不存在的评论时抛出异常"""
     service = CommentService(db)
 
-    with pytest.raises(ValueError, match="评论不存在"):
+    with pytest.raises(NotFoundError):
         service.delete_comment(
             comment_id=999,
             current_user=normal_user,

@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException,Query
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.modules.articles.models import ArticleStatus
 from app.modules.articles.service import ArticleService
 from app.modules.articles.schemas import ArticleResponse,ArticleListResponse,ArticleCreate,ArticleUpdate
-from app.modules.auth.dependencies import get_current_user, get_current_admin_user, get_optional_current_user
+from app.modules.auth.dependencies import get_current_admin_user, get_optional_current_user
 from app.modules.users.models import User
 
 router = APIRouter(
@@ -45,10 +45,10 @@ def get_article(
         db: Session = Depends(get_db),
 ):
     service = ArticleService(db)
-    try:
-        return service.get_article(article_id=article_id, current_user=current_user,)
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+    return service.get_article(
+        article_id=article_id,
+        current_user=current_user,
+    )
 
 # ========================================== 文章管理接口 ======================================================
 @router.post("/", response_model=ArticleResponse,status_code=201)
@@ -58,13 +58,11 @@ def create_article(
         db: Session = Depends(get_db),
 ):
     service = ArticleService(db)
-    try:
-        return service.create_article(
-            article_data=article_data,
-            current_user=current_user,
-        )
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+
+    return service.create_article(
+        article_data=article_data,
+        current_user=current_user,
+    )
 
 @router.put("/{article_id}", response_model=ArticleResponse)
 def update_article(
@@ -74,10 +72,11 @@ def update_article(
         db: Session = Depends(get_db),
 ):
     service = ArticleService(db)
-    try:
-        return service.update_article(article_id, article_data)
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+    return service.update_article(
+        article_id,
+        article_data,
+    )
+
 
 @router.post("/{article_id}/publish", response_model=ArticleResponse)
 def publish_article(
@@ -86,10 +85,7 @@ def publish_article(
         db: Session = Depends(get_db),
 ):
     service = ArticleService(db)
-    try:
-        return service.publish_article(article_id)
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+    return service.publish_article(article_id)
 
 @router.post("/{article_id}/unpublish", response_model=ArticleResponse)
 def unpublish_article(
@@ -98,10 +94,7 @@ def unpublish_article(
         db: Session = Depends(get_db),
 ):
     service = ArticleService(db)
-    try:
-        return service.unpublish_article(article_id)
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+    return service.unpublish_article(article_id)
 
 @router.delete("/{article_id}", status_code=204)
 def delete_article(
@@ -110,10 +103,8 @@ def delete_article(
         db: Session = Depends(get_db),
 ):
     service = ArticleService(db)
-    try:
-        service.delete_article(article_id)
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+    service.delete_article(article_id)
+
 
 """
 current_user: User = Depends(get_current_admin_user)

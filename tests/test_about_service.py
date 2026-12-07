@@ -1,6 +1,10 @@
 
 import pytest
 
+from app.core.exceptions import (
+    BusinessValidationError,
+    NotFoundError,
+)
 from app.modules.about.models import AboutPage
 from app.modules.about.schemas import AboutUpdate
 from app.modules.about.service import AboutService
@@ -18,7 +22,7 @@ class FailedMediaService:
     """模拟头像资源校验失败"""
 
     def get_image_url(self, asset_id: int) -> str:
-        raise ValueError("图片资源不存在")
+        raise BusinessValidationError("图片资源不存在")
 
 
 @pytest.fixture
@@ -106,7 +110,10 @@ def test_get_about_page_with_avatar(
 def test_get_about_page_not_initialized(db, about_service):
     """测试 About 页面尚未初始化"""
 
-    with pytest.raises(RuntimeError, match="About 页面尚未初始化"):
+    with pytest.raises(
+        NotFoundError,
+        match="About 页面尚未初始化",
+    ):
         about_service.get_about_page()
 
 
@@ -222,7 +229,10 @@ def test_update_about_page_not_initialized(db, about_service):
         content="更新后的内容",
     )
 
-    with pytest.raises(RuntimeError, match="About 页面尚未初始化"):
+    with pytest.raises(
+        NotFoundError,
+        match="About 页面尚未初始化",
+    ):
         about_service.update_about_page(about_data)
 
 
@@ -245,7 +255,10 @@ def test_update_about_page_rollback(
         avatar_asset_id=12,
     )
 
-    with pytest.raises(ValueError, match="图片资源不存在"):
+    with pytest.raises(
+        BusinessValidationError,
+        match="图片资源不存在",
+    ):
         service.update_about_page(about_data)
 
     db.refresh(about_page)

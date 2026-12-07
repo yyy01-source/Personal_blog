@@ -1,6 +1,7 @@
 
 import pytest
 
+from app.core.exceptions import NotFoundError, ConflictError
 from app.modules.categories.schemas import CategoryCreate, CategoryUpdate
 from app.modules.categories.service import CategoryService
 from app.modules.articles.models import Article
@@ -49,7 +50,7 @@ def test_create_duplicate_name_raises_error(category_service):
         CategoryCreate(name="Python")
     )
 
-    with pytest.raises(ValueError, match="分类名称已存在"):
+    with pytest.raises(ConflictError, match="分类名称已存在"):
         category_service.create_category(
             CategoryCreate(name="Python")
         )
@@ -79,7 +80,7 @@ def test_get_category_by_slug(category_service):
 
 
 def test_get_nonexistent_category_raises_error(category_service):
-    with pytest.raises(ValueError, match="分类不存在"):
+    with pytest.raises(NotFoundError, match="分类不存在"):
         category_service.get_category(999)
 
 
@@ -157,7 +158,7 @@ def test_update_duplicate_name_raises_error(category_service):
         CategoryCreate(name="Java")
     )
 
-    with pytest.raises(ValueError, match="分类名称已存在"):
+    with pytest.raises(ConflictError, match="分类名称已存在"):
         category_service.update_category(
             second.id,
             CategoryUpdate(name=first.name)
@@ -165,7 +166,7 @@ def test_update_duplicate_name_raises_error(category_service):
 
 
 def test_update_nonexistent_category_raises_error(category_service):
-    with pytest.raises(ValueError, match="分类不存在"):
+    with pytest.raises(NotFoundError, match="分类不存在"):
         category_service.update_category(
             999,
             CategoryUpdate(name="Python")
@@ -197,7 +198,7 @@ def test_delete_category(category_service, db, admin_user):
     category_service.delete_category(category.id)
 
     # 确认分类已经删除
-    with pytest.raises(ValueError, match="分类不存在"):
+    with pytest.raises(NotFoundError, match="分类不存在"):
         category_service.get_category(category.id)
 
     # 确认文章仍然存在，且分类 ID 已清空
@@ -209,5 +210,5 @@ def test_delete_category(category_service, db, admin_user):
 
 
 def test_delete_nonexistent_category_raises_error(category_service):
-    with pytest.raises(ValueError, match="分类不存在"):
+    with pytest.raises(NotFoundError, match="分类不存在"):
         category_service.delete_category(999)

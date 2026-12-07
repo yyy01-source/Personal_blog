@@ -3,11 +3,40 @@
 """
 from pydantic import BaseModel, Field, model_validator, ConfigDict,field_validator
 from datetime import datetime
+import string
 
 from app.modules.articles.models import ArticleStatus
 from app.modules.categories.schemas import CategoryResponse
 from app.modules.tags.schemas import TagResponse
 
+
+def normalize_article_title(value):
+    """统一校验和处理文章标题"""
+
+    if value is None:
+        return value
+
+    if not isinstance(value, str):
+        return value
+
+    # 先检查换行符，避免首尾换行被 strip() 清除
+    if "\n" in value or "\r" in value:
+        raise ValueError("文章标题不能包含换行符")
+
+    # 去除首尾空格
+    value = value.strip()
+
+    if not value:
+        raise ValueError("文章标题不能为空或仅包含空格")
+
+    # 允许字母、数字、中文、普通空格、ASCII 标点和常见中文标点
+    allowed_punctuation = string.punctuation + "，。！？；：、（）【】《》“”‘’—…·"
+
+    for char in value:
+        if not (char.isalnum() or char == " " or char in allowed_punctuation):
+            raise ValueError(f"文章标题包含不允许的字符：{char}")
+
+    return value
 
 class ArticleCreate(BaseModel):
     """创建文章请求"""
@@ -37,6 +66,11 @@ class ArticleCreate(BaseModel):
     )
     # 创建文章时传入分类ID：文章关联指定分类
     category_id:int | None = None
+
+    @field_validator("title", mode="before")
+    @classmethod
+    def validate_title(cls, value):
+        return normalize_article_title(value)
 
 class ArticleUpdate(BaseModel):
     """修改文章请求"""
@@ -68,6 +102,11 @@ class ArticleUpdate(BaseModel):
 
     category_id: int | None = None
 
+    @field_validator("title", mode="before")# 告诉Pydantic需要验证的字段
+    @classmethod # 声明这是一个类方法
+    def validate_title(cls, value):
+        return normalize_article_title(value)  #把 Pydantic 传进来的标题交给我们之前编写的公共函数处理
+
     @model_validator(mode="after")  # 后置校验器，等所有字典基础校验完成之后再执行这个函数
     def validate_non_nullable_fields(self):
         """不允许将数据库中非空字段显示修改为None"""
@@ -80,8 +119,8 @@ class ArticleUpdate(BaseModel):
 
         return self
 
-    @field_validator("tag_ids")
-    @classmethod
+    @field_validator("tag_ids") # 告诉Pydantic需要验证的字段
+    @classmethod # 声明这是一个类方法
     def validate_tag_ids(cls, value):
         if value is None:
             raise ValueError("tag_ids 不能为 null")

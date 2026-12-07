@@ -3,6 +3,7 @@ import re
 from pypinyin import lazy_pinyin
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import NotFoundError,ConflictError
 from app.modules.categories.models import Category
 from app.modules.categories.repository import CategoryRepository
 from app.modules.categories.schemas import CategoryCreate, CategoryUpdate
@@ -50,7 +51,7 @@ class CategoryService:
     )->Category:
         try:
             if self.repository.get_by_name(category_data.name):
-                raise ValueError("分类名称已存在")
+                raise ConflictError("分类名称已存在")
 
             slug = self._generate_unique_slug(
                 name=category_data.name,
@@ -80,14 +81,14 @@ class CategoryService:
     def get_category(self,category_id:int)->Category:
         category = self.repository.get_by_id(category_id)
         if not category:
-            raise ValueError("分类不存在")
+            raise NotFoundError("分类不存在")
         return category
 
     # 根据slug获取分类
     def get_category_by_slug(self,slug:str)->Category:
         category = self.repository.get_by_slug(slug)
         if not category:
-            raise ValueError("分类不存在")
+            raise NotFoundError("分类不存在")
         return category
 
     # 获取所有分类
@@ -105,7 +106,7 @@ class CategoryService:
                 existing_category = self.repository.get_by_name(new_name)
 
                 if existing_category and existing_category.id != category.id:
-                    raise ValueError("分类名称已存在")
+                    raise ConflictError("分类名称已存在")
 
                 if new_name != category.name and "slug" not in update_data: # 如果名称变化且未传入slug
                     update_data["slug"] = self._generate_unique_slug(
@@ -137,7 +138,7 @@ class CategoryService:
         try:
             category = self.repository.get_by_id(category_id)
             if not category:
-                raise ValueError("分类不存在")
+                raise NotFoundError("分类不存在")
 
             self.repository.delete(category)
 

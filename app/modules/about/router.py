@@ -26,19 +26,8 @@ def get_about_page(
 )->AboutResponse:
     """公开获取 About 页面内容"""
 
-    try:
-        return about_service.get_about_page()
-    except RuntimeError as e:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(e),
-        ) from e
+    return about_service.get_about_page()
 
-    except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(e),
-        ) from e
 
 
 @router.put(
@@ -52,16 +41,5 @@ def update_about_page(
         current_admin=Depends(get_current_admin_user),
 )->AboutResponse:
     """管理员更新 About 页面。"""
-    try:
-        return about_service.update_about_page(about_data)
-    except RuntimeError as e:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(e),
-        ) from e
 
-    except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e),
-        ) from e
+    return about_service.update_about_page(about_data)

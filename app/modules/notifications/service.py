@@ -2,7 +2,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.modules.articles.models import Article
+from app.core.exceptions import NotFoundError
 from app.modules.notifications.models import Notification
 from app.modules.notifications.repository import NotificationRepository
 from app.modules.notifications.schemas import (
@@ -36,7 +36,7 @@ class NotificationService:
         )
 
         if admin_user_id is None:
-            raise ValueError("管理员账号不存在，无法创建通知")
+            raise RuntimeError("管理员账户不存在，无法创建通知")
 
         notification = Notification(
             recipient_user_id=admin_user_id,
@@ -93,7 +93,7 @@ class NotificationService:
         )
 
         if notification is None:
-            raise ValueError("通知不存在")
+            raise NotFoundError("通知不存在")
 
         try:
             if not notification.is_read:

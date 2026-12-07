@@ -8,6 +8,12 @@ from PIL import Image, UnidentifiedImageError
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
+from app.core.exceptions import (
+    BusinessValidationError,
+    NotFoundError,
+    PermissionDeniedError,
+)
+
 from app.modules.media.models import MediaAsset
 from app.modules.media.repository import MediaRepository
 from app.modules.media.schemas import MediaAssetResponse
@@ -57,13 +63,13 @@ class MediaService:
             size_bytes = file.tell()    #获取当前指针位置 = 文件总字节大小
             file.seek(0)                #指针回到文件开头
         except OSError as exc:
-            raise ValueError("无法读取上传文件") from exc
+            raise BusinessValidationError("无法读取上传文件") from exc
 
         if size_bytes <= 0:
-            raise ValueError("上传文件不能为空")
+            raise BusinessValidationError("上传文件不能为空")
 
         if size_bytes > max_size_bytes:
-            raise ValueError("图片大小超过限制")
+            raise BusinessValidationError("图片大小超过限制")
 
         # 2. 验证图片实际内容
         try:
@@ -79,7 +85,7 @@ class MediaService:
                     image_format = image.format # Pillow 识别真实图片格式，不是靠后缀名！
 
                     if image_format not in MediaService.SUPPORTED_IMAGE_FORMATS:
-                        raise ValueError("不支持的图片格式")
+                        raise BusinessValidationError("不支持的图片格式")
 
                     # 检查图片完整性
                     image.verify()
@@ -97,7 +103,7 @@ class MediaService:
             Image.DecompressionBombError,
             Image.DecompressionBombWarning, # 超大解压炸弹图
         ) as exc:
-            raise ValueError("图片文件无效或已损坏") from exc
+            raise BusinessValidationError("图片文件无效或已损坏") from exc
 
         # 无论成功失败，都会把文件指针重置到开头。（要写入磁盘）
         finally:
@@ -212,11 +218,11 @@ class MediaService:
         media_asset = self.repository.get_by_id(asset_id)
 
         if media_asset is None:
-            raise ValueError("媒体资源不存在")
+            raise NotFoundError("媒体资源不存在")
 
         # 确认资源是支持的图片类型
         if media_asset.content_type not in self.SUPPORTED_IMAGE_FORMATS.values():
-            raise ValueError("该资源不是支持的图片")
+            raise BusinessValidationError("该资源不是支持的图片")
 
         # 获取图片访问地址
         return self.storage.get_url(media_asset.storage_key)
@@ -231,16 +237,16 @@ class MediaService:
         media_asset = self.repository.get_by_id(asset_id)
 
         if media_asset is None:
-            raise ValueError("媒体资源不存在")
+            raise NotFoundError("媒体资源不存在")
 
         if (
                 media_asset.content_type
                 not in self.SUPPORTED_IMAGE_FORMATS.values()
         ):
-            raise ValueError("该资源不是支持的图片")
+            raise BusinessValidationError("该资源不是支持的图片")
 
         if media_asset.uploaded_by_user_id != user_id:
-            raise ValueError("只能使用自己上传的图片作为头像")
+            raise PermissionDeniedError("只能使用自己上传的图片作为头像")
 
         return media_asset
 
@@ -250,14 +256,14 @@ class MediaService:
 
         media_asset = self.repository.get_by_id(asset_id)
         if media_asset is None:
-            raise ValueError("媒体资源不存在")
+            raise NotFoundError("媒体资源不存在")
 
         # 先保存 storage_key，避免删除 ORM 对象后无法获取
         storage_key = media_asset.storage_key
 
         # 删除前检查是否被其他业务内容引用
         if self.repository.is_referenced(asset_id, storage_key):
-            raise ValueError("该图片正在被其他内容引用，无法删除")
+            raise BusinessValidationError("该图片正在被其他内容引用，无法删除")
 
         try:
             # 删除数据库记录，Repository 内部 flush 会立即检查外键约束
@@ -268,7 +274,7 @@ class MediaService:
             # 用户头像或 About 页面仍在引用该图片
             self.db.rollback()
 
-            raise ValueError(
+            raise BusinessValidationError(
                 "该图片正在被其他内容引用，无法删除"
             ) from exc
         except Exception:

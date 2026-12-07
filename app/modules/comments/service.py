@@ -1,6 +1,7 @@
 from typing import Protocol
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import NotFoundError, BusinessValidationError, PermissionDeniedError
 from app.modules.comments.models import Comment
 from app.modules.comments.repository import CommentRepository
 from app.modules.comments.schemas import CommentAuthorResponse,CommentResponse
@@ -67,7 +68,7 @@ class CommentService:
         article = self.article_service.get_article_by_id(article_id)
         # 2.【已发布】才可评论
         if article.status != ArticleStatus.PUBLISHED:
-            raise ValueError("文章未发布，不能发表评论")
+            raise BusinessValidationError("文章未发布，不能发表评论")
         # 3.组装ORM评论对象
         comment = Comment(
             content=content,
@@ -128,13 +129,13 @@ class CommentService:
         # 1.根据评论id查评论
         comment = self.repository.get_by_id(comment_id)
         if not comment:
-            raise ValueError("评论不存在")
+            raise NotFoundError("评论不存在")
         # 2.权限判断
         is_admin = current_user.role == UserRole.ADMIN
         is_author = comment.user_id == current_user.id # 评论的作者
 
         if not is_admin and not is_author:
-            raise PermissionError("没有权限删除该评论")
+            raise PermissionDeniedError("没有权限删除该评论")
 
         try:
             self.repository.delete(comment)

@@ -11,6 +11,8 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 
+from app.core.handlers import register_exception_handlers
+
 # 必须先加载所有 ORM 模型，再加载 API 和 Web 路由
 import app.db.models
 
@@ -22,6 +24,9 @@ app = FastAPI(
     title=settings.APP_NAME,
     debug=settings.DEBUG,
 )
+
+# 注册全局异常处理器
+register_exception_handlers(app)
 
 # 配置Session中间件
 app.add_middleware(

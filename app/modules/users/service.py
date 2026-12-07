@@ -6,6 +6,8 @@ from typing import Protocol
 
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import NotFoundError, ConflictError
+
 # ORM 模型、仓库类、Pydantic注册模型UserCreate
 from app.modules.users.models import User
 from app.modules.users.repository import UserRepository
@@ -49,7 +51,7 @@ class UserService:
         """根据ID获取用户ORM对象"""
         user = self.repository.get_by_id(user_id) # 调用仓库方法去数据库查询用户
         if user is None:
-            raise ValueError("用户不存在")
+            raise NotFoundError("用户不存在")
         return user
 
     def get_user_by_username(self,username:str) -> User | None:
@@ -61,9 +63,9 @@ class UserService:
     def register_user(self,user_data:UserCreate,hashed_password:str) -> User:
         """注册用户"""
         if self.repository.get_by_username(user_data.username):
-            raise ValueError("用户名已存在")
+            raise ConflictError("用户名已存在")
         if self.repository.get_by_email(user_data.email):
-            raise ValueError("邮箱已被注册")
+            raise ConflictError("邮箱已被注册")
 
         try:
             # 调用仓库创建数据库ORM对象，内部执行flush()

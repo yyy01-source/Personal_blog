@@ -1,14 +1,15 @@
-
 """测试 About 页面 API 接口"""
 
 from datetime import datetime, timezone
 from unittest.mock import Mock
-from starlette.middleware.sessions import SessionMiddleware
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from starlette.middleware.sessions import SessionMiddleware
 
+from app.core.exceptions import NotFoundError
+from app.core.handlers import register_exception_handlers
 from app.modules.about.router import router as about_router
 from app.modules.about.dependencies import get_about_service
 from app.modules.auth.dependencies import get_current_user
@@ -20,6 +21,8 @@ def about_client():
     """创建只挂载 About Router 的独立测试客户端。"""
 
     test_app = FastAPI()
+
+    register_exception_handlers(test_app)
 
     test_app.add_middleware(
         SessionMiddleware,
@@ -107,7 +110,7 @@ def test_get_about_page_service_error(about_client):
     """About 页面未初始化时，返回 HTTP 404。"""
 
     about_service = Mock()
-    about_service.get_about_page.side_effect = RuntimeError(
+    about_service.get_about_page.side_effect = NotFoundError(
         "About 页面尚未初始化"
     )
 
@@ -122,10 +125,10 @@ def test_get_about_page_service_error(about_client):
 
 
 def test_get_about_page_image_error(about_client):
-    """头像资源异常时，GET 接口返回 HTTP 404。"""
+    """头像资源不存在时，GET 接口返回 HTTP 404。"""
 
     about_service = Mock()
-    about_service.get_about_page.side_effect = ValueError(
+    about_service.get_about_page.side_effect = NotFoundError(
         "图片资源不存在"
     )
 
@@ -215,10 +218,10 @@ def test_update_about_page_with_normal_user(about_client):
 
 
 def test_update_about_page_service_error(about_client):
-    """更新时业务 ValueError 转换为 HTTP 400。"""
+    """更新时头像资源不存在，返回 HTTP 404。"""
 
     about_service = Mock()
-    about_service.update_about_page.side_effect = ValueError(
+    about_service.update_about_page.side_effect = NotFoundError(
         "图片资源不存在"
     )
 
@@ -239,7 +242,7 @@ def test_update_about_page_service_error(about_client):
         },
     )
 
-    assert response.status_code == 400
+    assert response.status_code == 404
     assert response.json()["detail"] == "图片资源不存在"
 
 

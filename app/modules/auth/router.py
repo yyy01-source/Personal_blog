@@ -92,13 +92,7 @@ def register(
         )
 
     # 第二步：注册用户
-    try:
-        service.register(data)
-    except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=str(e),
-        ) from e
+    service.register(data)
     return AuthResponse(message="注册成功")
 
 @router.post(

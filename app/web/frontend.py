@@ -5,9 +5,11 @@
 负责获取前台页面所需的数据，并交给 Jinja2 模板渲染。
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
+
+from app.core.exceptions import NotFoundError, BusinessValidationError
 
 from app.db.session import get_db
 from app.modules.articles.models import ArticleStatus
@@ -41,7 +43,7 @@ def get_current_user_avatar_url(
         return media_service.get_image_url(
             current_user.avatar_asset_id
         )
-    except ValueError:
+    except (NotFoundError, BusinessValidationError):
         # 头像资源不存在或不是支持的图片时，使用默认头像
         return None
 
@@ -99,7 +101,7 @@ def home(
     about = None
     try:
         about = about_service.get_about_page()
-    except (RuntimeError, ValueError):
+    except NotFoundError:
         pass
 
     return templates.TemplateResponse(
@@ -245,18 +247,12 @@ def article_detail(
     )
 
     # 根据 slug 获取文章，Service 会检查文章是否允许当前用户查看
-    try:
-        article = article_service.get_article_by_slug(
-            slug=slug,
-            current_user=current_user,
-        )
-        # 访问详情页，增加文章浏览量
-        article_service.increment_view(article.id)
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=404,
-            detail="文章不存在",
-        ) from exc
+    article = article_service.get_article_by_slug(
+        slug=slug,
+        current_user=current_user,
+    )
+    # 访问详情页，增加文章浏览量
+    article_service.increment_view(article.id)
 
     # 将 Markdown 正文转换为经过安全过滤的 HTML
     article_html = render_markdown(article.content)
@@ -296,13 +292,7 @@ def about_page(
 ):
     """About 页面"""
 
-    try:
-        about = about_service.get_about_page()
-    except RuntimeError as exc:
-        raise HTTPException(
-            status_code=503,
-            detail="About 页面尚未初始化",
-        ) from exc
+    about = about_service.get_about_page()
 
     # 将 Markdown 正文转换为经过安全过滤的 HTML
     about_html = render_markdown(about.content)

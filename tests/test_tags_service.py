@@ -1,6 +1,7 @@
 
 import pytest
 
+from app.core.exceptions import NotFoundError, ConflictError
 from app.modules.tags.models import Tag
 from app.modules.tags.schemas import TagCreate, TagUpdate
 from app.modules.tags.service import TagService
@@ -23,7 +24,7 @@ def test_create_duplicate_tag(db):
 
     service.create_tag(TagCreate(name="Python"))
 
-    with pytest.raises(ValueError, match="标签名称已经存在"):
+    with pytest.raises(ConflictError, match="标签名称已经存在"):
         service.create_tag(TagCreate(name="Python"))
 
 
@@ -43,7 +44,7 @@ def test_get_tag(db):
 def test_get_nonexistent_tag(db):
     service = TagService(db)
 
-    with pytest.raises(ValueError, match="标签不存在"):
+    with pytest.raises(NotFoundError, match="标签不存在"):
         service.get_tag(999)
 
 
@@ -80,7 +81,7 @@ def test_update_tag_with_duplicate_name(db):
     service.create_tag(TagCreate(name="Python"))
     tag = service.create_tag(TagCreate(name="FastAPI"))
 
-    with pytest.raises(ValueError, match="标签名称已存在"):
+    with pytest.raises(ConflictError, match="标签名称已经存在"):
         service.update_tag(
             tag.id,
             TagUpdate(name="Python"),
@@ -103,7 +104,7 @@ def test_update_tag_with_same_name(db):
 def test_update_nonexistent_tag(db):
     service = TagService(db)
 
-    with pytest.raises(ValueError, match="标签不存在"):
+    with pytest.raises(NotFoundError, match="标签不存在"):
         service.update_tag(
             999,
             TagUpdate(name="Python"),
@@ -125,5 +126,5 @@ def test_delete_tag(db):
 def test_delete_nonexistent_tag(db):
     service = TagService(db)
 
-    with pytest.raises(ValueError, match="标签不存在"):
+    with pytest.raises(NotFoundError, match="标签不存在"):
         service.delete_tag(999)

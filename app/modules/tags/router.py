@@ -29,13 +29,7 @@ def list_tags(db: Session = Depends(get_db)):
 )
 def get_tag(tag_id: int, db: Session = Depends(get_db)):
     service = TagService(db)
-    try:
-        return service.get_tag(tag_id)
-    except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(e),
-        )
+    return service.get_tag(tag_id)
 
 # ========================================== 管理接口 ======================================================
 @router.post(
@@ -50,13 +44,8 @@ def create_tag(
         current_user: User = Depends(get_current_admin_user),
 ):
     service = TagService(db)
-    try:
-        return service.create_tag(tag_data)
-    except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=str(e),
-        )
+    return service.create_tag(tag_data)
+
 
 @router.patch(
     "/{tag_id}",
@@ -70,19 +59,8 @@ def update_tag(
         current_user: User = Depends(get_current_admin_user),
 ):
     service = TagService(db)
-    try:
-        return service.update_tag(tag_id, tag_data)
-    except ValueError as e:
-        message = str(e)
-        if message == "标签不存在":
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=message,
-            )
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=message,
-        )
+    return service.update_tag(tag_id, tag_data)
+
 
 @router.delete(
     "/{tag_id}",
@@ -95,11 +73,4 @@ def delete_tag(
         current_user: User = Depends(get_current_admin_user),
 ):
     service = TagService(db)
-    try:
-        service.delete_tag(tag_id)
-        return Response(status_code=status.HTTP_204_NO_CONTENT)
-    except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(e),
-        )
+    service.delete_tag(tag_id)

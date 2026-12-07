@@ -258,4 +258,4 @@ def test_update_user_avatar_with_other_users_asset(
         },
     )
 
-    assert response.status_code == 400
+    assert response.status_code == 403

@@ -3,6 +3,7 @@ from typing import Protocol
 
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import NotFoundError
 from app.modules.about.models import AboutPage
 from app.modules.about.repository import AboutRepository
 from app.modules.about.schemas import AboutUpdate, AboutResponse
@@ -14,7 +15,8 @@ class MediaServiceProtocol(Protocol):
         """
         截取图片URL
 
-        资源不存在或不是有效图片时，抛出 ValueError
+        资源不存在时，抛出 NotFoundError；
+        不是有效图片时，抛出 BusinessValidationError。
         """
         ...
 
@@ -35,7 +37,7 @@ class AboutService:
 
         about = self.repository.get_about_page()
         if about is None:
-            raise RuntimeError("About 页面尚未初始化")
+            raise NotFoundError("About 页面尚未初始化")
 
         avatar_url = None
         if about.avatar_asset_id is not None:
@@ -54,7 +56,7 @@ class AboutService:
 
         about = self.repository.get_about_page()
         if about is None:
-            raise RuntimeError("About 页面尚未初始化")
+            raise NotFoundError("About 页面尚未初始化")
 
         try:
             # 更新 About 内容
@@ -68,8 +70,6 @@ class AboutService:
             avatar_url = None
             if about.avatar_asset_id is not None:
                 avatar_url = self.media_service.get_image_url(about.avatar_asset_id)
-
-
 
             # 更新时间
             about.updated_at = datetime.now(UTC)

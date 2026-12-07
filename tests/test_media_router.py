@@ -9,6 +9,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from starlette.middleware.sessions import SessionMiddleware
 
+from app.core.exceptions import BusinessValidationError
+from app.core.handlers import register_exception_handlers
 from app.db.session import get_db
 from app.modules.auth.dependencies import get_current_user
 from app.modules.media.dependencies import get_media_service
@@ -21,6 +23,9 @@ def media_client(db):
     """创建只挂载 Media Router 的独立测试客户端。"""
 
     test_app = FastAPI()
+
+    # 注册全局异常处理器
+    register_exception_handlers(test_app)
 
     test_app.add_middleware(
         SessionMiddleware,
@@ -161,10 +166,12 @@ def test_upload_image_service_error(
     media_client,
     normal_user,
 ):
-    """Service 抛出 ValueError 时，Router 返回 HTTP 400。"""
+    """Service 抛出 BusinessValidationError 时，全局异常处理器返回 HTTP 400。"""
 
     media_service = Mock()
-    media_service.upload_image.side_effect = ValueError("不支持的图片格式")
+    media_service.upload_image.side_effect = BusinessValidationError(
+        "不支持的图片格式"
+    )
 
     media_client.app.dependency_overrides[get_current_user] = (
         lambda: normal_user

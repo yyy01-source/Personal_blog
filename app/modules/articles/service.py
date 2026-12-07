@@ -10,6 +10,12 @@ from sqlalchemy.orm import Session # 提交、回滚需要协调数据库事务
 from pypinyin import lazy_pinyin
 from datetime import datetime, timezone
 
+from app.core.exceptions import (
+NotFoundError,
+ConflictError,
+BusinessValidationError,
+)
+
 from app.modules import tags
 from app.modules.articles.repository import ArticleRepository
 from app.modules.tags.repository import TagRepository
@@ -74,10 +80,10 @@ class ArticleService:
         """根据标签ID获取标签，并校验标签是否存在"""
 
         if len(tag_ids) != len(set(tag_ids)):
-            raise ValueError("标签 ID 不能重复")
+            raise BusinessValidationError("标签 ID 不能重复")
         tags = self.tag_repository.get_by_ids(tag_ids)
         if len(tags) != len(tag_ids):
-            raise ValueError("部分标签不存在")
+            raise NotFoundError("部分标签不存在")
         return tags
 
     def _get_category(self,category_id:int | None):
@@ -87,7 +93,7 @@ class ArticleService:
             return None
         category = self.category_repository.get_by_id(category_id)
         if category is None:
-            raise ValueError("分类不存在")
+            raise NotFoundError("分类不存在")
         return category
 
 
@@ -144,7 +150,7 @@ class ArticleService:
         try:
             article = self.repository.get_by_id(article_id)
             if not article:
-                raise ValueError("文章不存在")
+                raise NotFoundError("文章不存在")
 
             # 2.只获取请求中实际提交的字段
             update_data = article_data.model_dump(exclude_unset=True)
@@ -162,7 +168,7 @@ class ArticleService:
                 new_slug = update_data["slug"]
                 existing_article = self.repository.get_by_slug(new_slug) # 查询数据库有没有别的文章
                 if existing_article:
-                    raise ValueError("该 slug 已被使用")
+                    raise ConflictError("该 slug 已被使用")
 
             # 如果本次提交了标签，则更新文章标签
             if tag_ids is not None:
@@ -190,7 +196,7 @@ class ArticleService:
             # 1.查询文章
             article = self.repository.get_by_id(article_id)
             if article is None:
-                raise ValueError("文章不存在")
+                raise NotFoundError("文章不存在")
             # 2.如果已经发布，不重复修改发布时间
             if article.status == ArticleStatus.PUBLISHED:
                 return article
@@ -214,7 +220,7 @@ class ArticleService:
             # 1.查询文章
             article = self.repository.get_by_id(article_id)
             if article is None:
-                raise ValueError("文章不存在")
+                raise NotFoundError("文章不存在")
             # 2.如果已经是草稿，不需要重复处理
             if article.status == ArticleStatus.DRAFT:
                 return article
@@ -236,7 +242,7 @@ class ArticleService:
         try:
             article = self.repository.get_by_id(article_id)
             if article is None:
-                raise ValueError("文章不存在")
+                raise NotFoundError("文章不存在")
             self.repository.delete(article)
             self.db.commit()
         except Exception:
@@ -252,14 +258,14 @@ class ArticleService:
 
         article = self.repository.get_by_id(article_id)
         if not article:
-            raise ValueError("文章不存在")
+            raise NotFoundError("文章不存在")
 
         is_admin = (
             current_user is not None and current_user.role == UserRole.ADMIN
         )
         # 非管理员不能查看草稿，统一返回404
         if not is_admin and article.status != ArticleStatus.PUBLISHED:
-            raise ValueError("文章不存在")
+            raise NotFoundError("文章不存在")
         return article
 
     def get_article_by_slug(
@@ -271,7 +277,7 @@ class ArticleService:
 
         article = self.repository.get_by_slug(slug)
         if not article:
-            raise ValueError("文章不存在")
+            raise NotFoundError("文章不存在")
 
         is_admin = (
                 current_user is not None
@@ -280,7 +286,7 @@ class ArticleService:
 
         # 非管理员不能查看草稿，统一返回404
         if not is_admin and article.status != ArticleStatus.PUBLISHED:
-            raise ValueError("文章不存在")
+            raise NotFoundError("文章不存在")
 
         return article
 
@@ -289,7 +295,7 @@ class ArticleService:
         """根据文章ID获取文章，不进行发布状态和访问权限过滤"""
         article = self.repository.get_by_id(article_id)
         if not article:
-            raise ValueError("文章不存在")
+            raise NotFoundError("文章不存在")
         return article
 
     def get_published_category_counts(self) -> dict[int, int]:
@@ -368,7 +374,7 @@ class ArticleService:
         try:
             article = self.repository.get_by_id(article_id)
             if article is None:
-                raise ValueError("文章不存在")
+                raise NotFoundError("文章不存在")
             # 草稿不统计浏览量
             if article.status != ArticleStatus.PUBLISHED:
                 return

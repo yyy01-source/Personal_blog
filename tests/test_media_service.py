@@ -3,10 +3,13 @@ from io import BytesIO
 from unittest.mock import patch
 from datetime import UTC, datetime, timedelta
 
-
 import pytest
 from PIL import Image
 
+from app.core.exceptions import (
+    BusinessValidationError,
+    NotFoundError,
+)
 from app.modules.media.models import MediaAsset
 from app.modules.media.service import MediaService
 from app.modules.media.local_storage import LocalStorage
@@ -126,7 +129,10 @@ def test_upload_unsupported_format(
 
     image_file = create_image("GIF")
 
-    with pytest.raises(ValueError, match="不支持的图片格式"):
+    with pytest.raises(
+        BusinessValidationError,
+        match="不支持的图片格式",
+    ):
         media_service.upload_image(
             image_file,
             uploaded_by_user_id=normal_user.id,
@@ -138,7 +144,10 @@ def test_upload_invalid_image(media_service, normal_user):
 
     image_file = BytesIO("这不是一张图片".encode("utf-8"))
 
-    with pytest.raises(ValueError, match="图片文件无效或已损坏"):
+    with pytest.raises(
+        BusinessValidationError,
+        match="图片文件无效或已损坏",
+    ):
         media_service.upload_image(
             image_file,
             uploaded_by_user_id=normal_user.id,
@@ -152,7 +161,10 @@ def test_upload_image_exceeds_size_limit(media_service, normal_user):
         b"x" * (MediaService.MAX_IMAGE_SIZE_BYTES + 1)
     )
 
-    with pytest.raises(ValueError, match="图片大小超过限制"):
+    with pytest.raises(
+        BusinessValidationError,
+        match="图片大小超过限制",
+    ):
         media_service.upload_image(
             image_file,
             uploaded_by_user_id=normal_user.id,
@@ -168,7 +180,10 @@ def test_upload_avatar_exceeds_size_limit(
         b"x" * (MediaService.MAX_AVATAR_SIZE_BYTES + 1)
     )
 
-    with pytest.raises(ValueError, match="图片大小超过限制"):
+    with pytest.raises(
+        BusinessValidationError,
+        match="图片大小超过限制",
+    ):
         media_service.upload_image(
             image_file,
             uploaded_by_user_id=normal_user.id,
@@ -194,7 +209,7 @@ def test_get_image_url(media_service, create_image, normal_user):
 def test_get_nonexistent_image_url(media_service):
     """测试获取不存在的图片"""
 
-    with pytest.raises(ValueError, match="媒体资源不存在"):
+    with pytest.raises(NotFoundError, match="媒体资源不存在"):
         media_service.get_image_url(999)
 
 
@@ -212,7 +227,10 @@ def test_get_non_image_asset_url(media_service, db):
     db.commit()
     db.refresh(media_asset)
 
-    with pytest.raises(ValueError, match="该资源不是支持的图片"):
+    with pytest.raises(
+        BusinessValidationError,
+        match="该资源不是支持的图片",
+    ):
         media_service.get_image_url(media_asset.id)
 
 
@@ -252,6 +270,7 @@ def test_upload_image_database_commit_failed(
 
     assert saved_files == []
 
+
 # ==================== 媒体资源列表 ====================
 
 def test_list_media_empty(media_service):
@@ -283,6 +302,7 @@ def test_list_media(media_service, create_image, normal_user):
     assert result[0].id == media2.id
     assert result[1].id == media1.id
 
+
 # ==================== 媒体资源删除 ====================
 
 def test_delete_media(media_service, db, create_image, normal_user):
@@ -311,8 +331,9 @@ def test_delete_media(media_service, db, create_image, normal_user):
 def test_delete_nonexistent_media(media_service):
     """测试删除不存在的媒体资源"""
 
-    with pytest.raises(ValueError, match="媒体资源不存在"):
+    with pytest.raises(NotFoundError, match="媒体资源不存在"):
         media_service.delete_media(999)
+
 
 def test_delete_media_referenced_by_user_avatar(
     media_service,
@@ -330,7 +351,10 @@ def test_delete_media_referenced_by_user_avatar(
     normal_user.avatar_asset_id = media.id
     db.commit()
 
-    with pytest.raises(ValueError, match="该图片正在被其他内容引用"):
+    with pytest.raises(
+        BusinessValidationError,
+        match="该图片正在被其他内容引用",
+    ):
         media_service.delete_media(media.id)
 
     assert db.get(MediaAsset, media.id) is not None
@@ -358,7 +382,10 @@ def test_delete_media_referenced_by_about_avatar(
     db.add(about_page)
     db.commit()
 
-    with pytest.raises(ValueError, match="该图片正在被其他内容引用"):
+    with pytest.raises(
+        BusinessValidationError,
+        match="该图片正在被其他内容引用",
+    ):
         media_service.delete_media(media.id)
 
     assert db.get(MediaAsset, media.id) is not None
@@ -386,7 +413,10 @@ def test_delete_media_referenced_by_article_content(
     article.content = f"文章正文 ![图片](/media/{media_asset.storage_key})"
     db.commit()
 
-    with pytest.raises(ValueError, match="该图片正在被其他内容引用"):
+    with pytest.raises(
+        BusinessValidationError,
+        match="该图片正在被其他内容引用",
+    ):
         media_service.delete_media(media.id)
 
     # 删除失败后，数据库记录和磁盘文件都应该保留
@@ -415,7 +445,10 @@ def test_delete_media_referenced_by_article_cover(
     article.cover_image = f"/media/{media_asset.storage_key}"
     db.commit()
 
-    with pytest.raises(ValueError, match="该图片正在被其他内容引用"):
+    with pytest.raises(
+        BusinessValidationError,
+        match="该图片正在被其他内容引用",
+    ):
         media_service.delete_media(media.id)
 
     # 删除失败后，数据库记录和磁盘文件都应该保留

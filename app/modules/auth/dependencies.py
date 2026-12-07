@@ -12,6 +12,7 @@
 from fastapi import Depends, HTTPException,Request,status
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import NotFoundError
 from app.db.session import get_db
 from app.modules.users.models import User,UserRole
 from app.modules.users.service import UserService
@@ -34,7 +35,7 @@ def get_current_user(
     user_service = UserService(db)
     try:
         user = user_service.get_user(user_id)
-    except ValueError:
+    except NotFoundError:
         # 用户不存在，清除失效的登录状态
         request.session.clear()
         raise HTTPException(
@@ -67,7 +68,7 @@ def get_optional_current_user(
     user_service = UserService(db)
     try:
         current_user = user_service.get_user(user_id)
-    except ValueError:
+    except NotFoundError:
         # 用户不存在，清除失效的登录状态
         request.session.clear()
         return None

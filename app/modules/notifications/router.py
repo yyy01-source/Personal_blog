@@ -1,5 +1,5 @@
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
@@ -59,13 +59,8 @@ def mark_notification_as_read(
 ):
     service = NotificationService(db)
 
-    try:
-        return service.mark_as_read(
-            notification_id=notification_id,
-            recipient_user_id=current_admin.id,
-        )
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(exc),
-        ) from exc
+    return service.mark_as_read(
+        notification_id=notification_id,
+        recipient_user_id=current_admin.id,
+    )
+

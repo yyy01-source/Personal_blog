@@ -33,13 +33,7 @@ def get_category(
     db: Session = Depends(get_db),
 ):
     service = CategoryService(db)
-    try:
-        return service.get_category(category_id)
-    except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(e),
-        )
+    return service.get_category(category_id)
 
 @router.get(
     "/slug/{slug}",
@@ -51,13 +45,7 @@ def get_category_by_slug(
         db: Session = Depends(get_db),
 ):
     service = CategoryService(db)
-    try:
-        return service.get_category_by_slug(slug)
-    except ValueError as e:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(e),
-        )
+    return service.get_category_by_slug(slug)
 
 # ========================================== 管理接口 ======================================================
 @router.post(
@@ -72,10 +60,8 @@ def create_category(
         current_user: User = Depends(get_current_admin_user)
 ):
     service = CategoryService(db)
-    try:
-        return service.create_category(category_data)
-    except ValueError as e:
-        raise HTTPException(status_code=409,detail=str(e))
+    return service.create_category(category_data)
+
 
 @router.patch(
     "/{category_id}",
@@ -89,13 +75,8 @@ def update_category(
         current_user: User = Depends(get_current_admin_user)
 ):
     service = CategoryService(db)
-    try:
-        return service.update_category(category_id, category_data)
-    except ValueError as e:
-        message = str(e)
-        if message == "分类不存在":
-            raise HTTPException(status_code=404,detail=message)
-        raise HTTPException(status_code=409,detail=message)
+    return service.update_category(category_id, category_data)
+
 
 @router.delete(
     "/{category_id}",
@@ -108,8 +89,4 @@ def delete_category(
         current_user: User = Depends(get_current_admin_user)
 ):
     service = CategoryService(db)
-    try:
-        service.delete_category(category_id)
-        return Response(status_code=204)
-    except ValueError as e:
-        raise HTTPException(status_code=404,detail=str(e))
+    service.delete_category(category_id)

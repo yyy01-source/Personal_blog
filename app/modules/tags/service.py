@@ -2,6 +2,8 @@
 
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import NotFoundError, ConflictError
+
 from app.modules.tags.models import Tag
 from app.modules.tags.repository import TagRepository
 from app.modules.tags.schemas import TagCreate, TagUpdate
@@ -15,7 +17,7 @@ class TagService:
     def create_tag(self,tag_data:TagCreate)->Tag:
         try:
             if self.repository.get_by_name(tag_data.name):
-                raise ValueError("标签名称已经存在")
+                raise ConflictError("标签名称已经存在")
 
             tag = Tag(name=tag_data.name,)
 
@@ -34,7 +36,7 @@ class TagService:
     def get_tag(self,tag_id:int)->Tag:
         tag = self.repository.get_by_id(tag_id)
         if not tag:
-            raise ValueError("标签不存在")
+            raise NotFoundError("标签不存在")
         return tag
 
     # 获取所有标签
@@ -54,7 +56,7 @@ class TagService:
                 new_name = update_data["name"]
                 existing_tag = self.repository.get_by_name(new_name)
                 if existing_tag and existing_tag.id != tag_id:
-                    raise ValueError("标签名称已存在")
+                    raise ConflictError("标签名称已经存在")
 
             # 更新标签
             self.repository.update(tag,update_data)
@@ -73,7 +75,7 @@ class TagService:
         try:
             tag = self.repository.get_by_id(tag_id)
             if not tag:
-                raise ValueError("标签不存在")
+                raise NotFoundError("标签不存在")
             self.repository.delete(tag)
 
             self.db.commit()

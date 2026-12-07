@@ -1,5 +1,6 @@
 import pytest
 
+from app.core.exceptions import NotFoundError
 from app.modules.comments.models import Comment
 from app.modules.notifications.models import Notification
 from app.modules.notifications.schemas import (
@@ -61,7 +62,7 @@ def test_create_comment_notification_without_admin(
 
     service = NotificationService(db)
 
-    with pytest.raises(ValueError, match="管理员账号不存在"):
+    with pytest.raises(RuntimeError, match="管理员账户不存在"):
         service.create_comment_notification(
             comment=comment,
             actor_user_id=normal_user.id,
@@ -232,7 +233,7 @@ def test_mark_notification_not_found(db, admin_user):
 
     service = NotificationService(db)
 
-    with pytest.raises(ValueError, match="通知不存在"):
+    with pytest.raises(NotFoundError, match="通知不存在"):
         service.mark_as_read(
             notification_id=999,
             recipient_user_id=admin_user.id,
@@ -258,7 +259,7 @@ def test_mark_notification_of_another_user(
 
     service = NotificationService(db)
 
-    with pytest.raises(ValueError, match="通知不存在"):
+    with pytest.raises(NotFoundError, match="通知不存在"):
         service.mark_as_read(
             notification_id=notification.id,
             recipient_user_id=admin_user.id,
